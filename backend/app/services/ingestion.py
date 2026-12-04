@@ -5,7 +5,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.services.vector_store import upsert_chunks
 from app.services.faiss_baseline import add_to_faiss_baseline
 
-# ~500 tokens (~2000 chars) with ~80 token (~320 char) overlap
+
 _SPLITTER = RecursiveCharacterTextSplitter(
     chunk_size=2000,
     chunk_overlap=320,
@@ -18,7 +18,7 @@ def extract_and_chunk_pdf(
     tenant_id: str,
     doc_id: str,
     filename: str,
-) -> Tuple[int, List[Dict[str, Any]]]:
+    ) -> Tuple[int, List[Dict[str, Any]]]:
     """
     Extract text per page with PyMuPDF and chunk while preserving page metadata.
     Raises ValueError if the PDF has no extractable text (e.g. scanned/empty).

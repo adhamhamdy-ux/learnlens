@@ -13,8 +13,13 @@ _TOKEN_RE = re.compile(r"[\w\u0600-\u06FF]+", re.UNICODE)
 
 @lru_cache(maxsize=1)
 def get_dense_model() -> SentenceTransformer:
-    """Load BAAI/bge-m3 once and cache in memory (CPU)."""
+    """Load multilingual embedding model once and cache in memory (CPU)."""
     return SentenceTransformer(settings.EMBEDDING_MODEL, device="cpu")
+
+
+def get_dense_dim() -> int:
+    """Return output embedding dimension of the configured dense model."""
+    return int(get_dense_model().get_embedding_dimension())
 
 
 def embed_dense(texts: List[str]) -> List[List[float]]:

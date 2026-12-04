@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     LLM_API_KEY: str = ""
-    LLM_BASE_URL: str = ""
+    LLM_BASE_URL: str = "https://api.groq.com/openai/v1"
     LLM_MODEL: str = "openai/gpt-oss-120b"
     TTS_MODEL: str = "tts-1"
 

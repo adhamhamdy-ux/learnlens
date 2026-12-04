@@ -1,0 +1,16 @@
+{
+  "overview": "The LearnLens backend processes PDFs by first ingesting and indexing them, then uses Retrieval‑Augmented Generation to answer queries and generate quizzes or summaries on demand. Its architecture separates the Streamlit frontend, FastAPI routes, core utilities, services, schemas, a PostgreSQL database, and a Qdrant vector store, with security and tenancy layers protecting multi‑tenant access.",
+  "key_points": [
+    "Ingestion (p.1) extracts, chunks, embeds, and stores PDF content in Qdrant without producing answers.",
+    "RAG chat (p.2) embeds the user query, retrieves relevant chunks, builds a prompt, and calls the LLM to return answers with sources.",
+    "Quiz generation (p.3) selects document sections, crafts a prompt, validates LLM output via Pydantic, and returns structured MCQs.",
+    "Security & tenancy (p.4) enforce JWT authentication, authorization, tenant isolation, and injection guards across all routes."
+  ],
+  "page_references": [
+    "Ingestion (p. 1)",
+    "RAG Chat (p. 2)",
+    "Quiz Generation (p. 3)",
+    "Security & Tenancy (p. 4)",
+    "Architecture Overview (p. 6)"
+  ]
+}

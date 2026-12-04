@@ -1,0 +1,15 @@
+{
+  "overview": "The LearnLens backend ingests PDFs by extracting, chunking, embedding, and storing them in a vector store, then uses Retrieval‑Augmented Generation to answer user queries and generate quizzes via FastAPI services. Its architecture separates frontend, API routing, core utilities, service workflows, security/tenant middleware, and evaluation components, all orchestrated in a Dockerized environment.",
+  "key_points": [
+    "Ingestion pipeline extracts PDF text, creates chunks, generates embeddings, and stores vectors for later retrieval (p. 1)",
+    "RAG chat embeds the user query, retrieves relevant chunks with tenant/document filters, builds a prompt, calls the LLM, and returns answers with source citations (p. 2)",
+    "Quiz generation selects document content, crafts a prompt for the LLM, validates the structured output, and returns a ready‑to‑display quiz (p. 3)",
+    "Security and tenancy layer enforces JWT authentication, tenant isolation, and guards against prompt injection across all services (p. 4)"
+  ],
+  "page_references": [
+    "Ingestion (p. 1)",
+    "RAG Chat (p. 2)",
+    "Quiz Generation (p. 3)",
+    "Security & Tenancy (p. 4)"
+  ]
+}

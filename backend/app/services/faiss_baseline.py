@@ -28,8 +28,12 @@ def add_to_faiss_baseline(chunks: List[Dict[str, Any]]) -> None:
 
     if os.path.exists(INDEX_PATH) and os.path.exists(META_PATH):
         index = faiss.read_index(INDEX_PATH)
-        with open(META_PATH, "r", encoding="utf-8") as f:
-            metadata = json.load(f)
+        if index.d == dim:
+            with open(META_PATH, "r", encoding="utf-8") as f:
+                metadata = json.load(f)
+        else:
+            index = faiss.IndexFlatIP(dim)
+            metadata = []
     else:
         index = faiss.IndexFlatIP(dim)
         metadata = []

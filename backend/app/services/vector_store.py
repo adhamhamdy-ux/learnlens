@@ -11,15 +11,14 @@ from qdrant_client.models import (
     Filter,
     FieldCondition,
     MatchValue,
+    Range,
     Prefetch,
     FusionQuery,
     Fusion,
 )
 
 from app.config import settings
-from app.services.embeddings import embed_dense, embed_sparse_bm25
-
-DENSE_DIM = 1024  # BAAI/bge-m3 output dimension
+from app.services.embeddings import embed_dense, embed_sparse_bm25, get_dense_dim
 
 
 def get_qdrant_client() -> QdrantClient:
@@ -27,15 +26,21 @@ def get_qdrant_client() -> QdrantClient:
 
 
 def ensure_collection(client: QdrantClient) -> None:
-    """Create the single shared Qdrant collection if it does not exist."""
+    """Create the single shared Qdrant collection (or recreate if embedding dim changed)."""
+    dim = get_dense_dim()
     collections = [c.name for c in client.get_collections().collections]
     if settings.QDRANT_COLLECTION in collections:
-        return
+        info = client.get_collection(settings.QDRANT_COLLECTION)
+        dense_cfg = info.config.params.vectors
+        existing_size = dense_cfg["dense"].size if isinstance(dense_cfg, dict) and "dense" in dense_cfg else None
+        if existing_size == dim:
+            return
+        client.delete_collection(settings.QDRANT_COLLECTION)
 
     client.create_collection(
         collection_name=settings.QDRANT_COLLECTION,
         vectors_config={
-            "dense": VectorParams(size=DENSE_DIM, distance=Distance.COSINE),
+            "dense": VectorParams(size=dim, distance=Distance.COSINE),
         },
         sparse_vectors_config={
             "sparse": SparseVectorParams(),
@@ -140,3 +145,52 @@ def hybrid_search(
             }
         )
     return hits
+
+
+def get_document_chunks(
+    tenant_id: str,
+    doc_id: str,
+    page_start: Optional[int] = None,
+    page_end: Optional[int] = None,
+    limit: int = 200,
+) -> List[Dict[str, Any]]:
+    """
+    Fetch chunks for a specific document (and optional page range) from Qdrant,
+    always filtered by tenant_id and sorted by page number.
+    """
+    client = get_qdrant_client()
+    ensure_collection(client)
+
+    must_filters = [
+        FieldCondition(key="tenant_id", match=MatchValue(value=tenant_id)),
+        FieldCondition(key="doc_id", match=MatchValue(value=doc_id)),
+    ]
+    if page_start is not None or page_end is not None:
+        must_filters.append(
+            FieldCondition(
+                key="page",
+                range=Range(gte=page_start, lte=page_end),
+            )
+        )
+
+    points, _ = client.scroll(
+        collection_name=settings.QDRANT_COLLECTION,
+        scroll_filter=Filter(must=must_filters),
+        limit=limit,
+        with_payload=True,
+        with_vectors=False,
+    )
+
+    chunks = []
+    for pt in points:
+        payload = pt.payload or {}
+        chunks.append(
+            {
+                "doc_id": payload.get("doc_id", ""),
+                "filename": payload.get("filename", ""),
+                "page": int(payload.get("page", 0)),
+                "text": payload.get("text", ""),
+            }
+        )
+    chunks.sort(key=lambda c: c["page"])
+    return chunks
