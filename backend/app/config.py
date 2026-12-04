@@ -5,13 +5,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     LLM_API_KEY: str = ""
-    LLM_BASE_URL: str = "https://api.openai.com/v1"
-    LLM_MODEL: str = "gpt-4o-mini"
+    LLM_BASE_URL: str = ""
+    LLM_MODEL: str = "openai/gpt-oss-120b"
     TTS_MODEL: str = "tts-1"
 
     EMBEDDING_MODEL: str = "BAAI/bge-m3"
 
-    JWT_SECRET: str = "change-me"
+    JWT_SECRET: str = "5d6afb04064ead7c083955d6863038fe1c12f6c1eab3f856d4517876d2dfd257"
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 1440
 
