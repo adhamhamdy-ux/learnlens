@@ -1,0 +1,27 @@
+{
+  "overview": "The document outlines the end‑to‑end architecture of a FastAPI‑based RAG system, detailing how PDFs are ingested, indexed, and later queried via chat or quiz generation. It breaks the backend into distinct stages—from initial app wiring and Docker setup through ingestion, retrieval, summarization, quiz creation, security, and evaluation—highlighting the key modules, services, and data flows that enable vector storage, LLM calls, and tenant‑aware operations.",
+  "key_points": [
+    "PDF ingestion is handled by api/documents.py, services/ingestion.py, services/embeddings.py and services/vector_store.py, which parse, chunk, embed and store document vectors in Qdrant while persisting metadata in PostgreSQL (p. 1)",
+    "RAG chat queries are processed by api/chat.py and rag_service.py: the query is embedded, relevant chunks are retrieved with tenant/document filters, a prompt is built and sent to the LLM via core/llm_client.py, returning answers with citations (p. 2)",
+    "Quiz generation follows a dedicated workflow where api/quiz.py forwards the request to services/quiz_service.py, which selects content, crafts a prompt, calls the LLM, validates the output with schemas/quiz.py and returns structured quiz data (p. 3)",
+    "Stage 1 establishes the application foundation using backend/app/main.py, config.py, Dockerfile, docker‑compose.yml and frontend/api_client.py, configuring FastAPI startup, environment variables and HTTP communication (p. 4)",
+    "Stage 2 implements the upload and ingestion pipeline, covering file receipt, PDF parsing, overlapping chunk creation, metadata handling, embedding generation, vector indexing and ORM‑based record tracking (p. 4)",
+    "Stage 3 provides retrieval and search capabilities via api/search.py and services/rag_service.py, supporting dense/sparse/hybrid similarity search and tenant‑level filtering (p. 4)",
+    "Stage 5 focuses on summarization, examining request validation, chunk‑level processing and whether a map‑reduce or alternative summarization strategy is employed to respect token limits (p. 4)",
+    "Stage 6 details the quiz generation service, including settings interpretation, content selection logic, prompt design, LLM invocation, Pydantic validation and formatted MCQ output (p. 4)",
+    "Stage 7 addresses security and multi‑tenancy, distinguishing authentication (JWT) from authorization, describing dependency injection, tenant identification middleware and isolation of untrusted content (p. 4)",
+    "Stage 8 covers evaluation and testing, describing golden datasets, faithfulness and relevance metrics, latency measurement (p95), regression tests and result analysis for the RAG system (p. 5)"
+  ],
+  "page_references": [
+    "Scenario 1 – PDF Ingestion (p. 1)",
+    "Scenario 2 – RAG Chat (p. 2)",
+    "Scenario 3 – Quiz Generation (p. 3)",
+    "Stage 1 – Startup & App Wiring (p. 4)",
+    "Stage 2 – Upload & Ingestion (p. 4)",
+    "Stage 3 – Retrieval & Search (p. 4)",
+    "Stage 5 – Summarization (p. 4)",
+    "Stage 6 – Quiz Generation (p. 4)",
+    "Stage 7 – Security & Tenancy (p. 4)",
+    "Stage 8 – Evaluation & Testing (p. 5)"
+  ]
+}

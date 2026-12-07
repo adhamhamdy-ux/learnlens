@@ -1,0 +1,24 @@
+{
+  "overview": "يستعرض المستند ثلاث سيناريوهات رئيسية (رفع PDF، سؤال RAG، توليد اختبار) مع تفاصيل تدفق البيانات عبر طبقات الـ frontend وFastAPI والـ services مثل ingestion, embeddings, vector_store وLLM client. كما يوضح المصطلحات الأساسية، المراحل المتتابعة (التلخيص، توليد الاختبار، الأمان، التقييم)، العمارة العامة للنظام (واجهة Streamlit، API، الخدمات المشتركة، قاعدة البيانات، Qdrant) وقائمة التحقق للـ implementation.",
+  "key_points": [
+    "سيناريو رفع ملف PDF يمر عبر api_client، api/documents، services/ingestion، services/embeddings، services/vector_store وتخزين الميتاداتا دون إنتاج إجابة (p.1)",
+    "سيناريو سؤال RAG يرسل الطلب عبر api_client إلى api/chat، يمر بفحوصات الأمان ثم rag_service يستدعي embeddings لاستعلام المتجهات ويولد إجابة عبر core/llm_client مع إرفاق المصادر (p.2)",
+    "سيناريو توليد اختبار يختار المستند وإعدادات الاختبار، يمر عبر api/quiz إلى services/quiz_service ثم core/llm_client لتوليد أسئلة MCQ مع تحقق من صحة المخرجات عبر schemas/quiz (p.3)",
+    "المصطلحات الأساسية تشمل Prompt, context, LLM, grounding, citation, prompt injection وتُستخدم في مراحل التلخيص وتوليد الاختبار (p.4)",
+    "مرحلة التلخيص تتعامل مع معالجة النص واختيار استراتيجية map‑reduce مع مراعاة حدود token/context (p.4)",
+    "مرحلة توليد الاختبار تتضمن إعدادات المحتوى، تصميم الـprompt، بنية المخرجات، والتحقق باستخدام Pydantic (p.4)",
+    "الأمان والتعددية تشمل authentication, authorization, JWT, middleware, tenant isolation وleast privilege لحماية المحتوى غير الموثوق (p.4)",
+    "مرحلة التقييم تقيس جودة RAG باستخدام مجموعات بيانات Golden، مقاييس faithfulness وanswer relevancy، وتراقب latency وp95 للردود (p.5)",
+    "العمارة العامة تربط Streamlit Frontend بFastAPI Backend، وتستفيد من خدمات Ingestion, RAG, Quiz, Summary مع مكوّنات مشتركة مثل embeddings, Qdrant, PostgreSQL, LLM client (p.6)",
+    "قائمة التحقق تتطلب شرح دور main.py، مسارات API، طبقة الأمان، واختبارات الوحدة والاندماج لضمان استقرار النظام (p.7)"
+  ],
+  "page_references": [
+    "سيناريو رفع ملف PDF (p.1)",
+    "سيناريو سؤال RAG (p.2)",
+    "سيناريو توليد اختبار (p.3)",
+    "المصطلحات والملخص (p.4)",
+    "التقييم والاختبار (p.5)",
+    "العمارة العامة (p.6)",
+    "قائمة التحقق (p.7)"
+  ]
+}

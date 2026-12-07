@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     TTS_MODEL: str = "tts-1"
 
     EMBEDDING_MODEL: str = "BAAI/bge-m3"
+    MIN_DENSE_SCORE: float = 0.35
 
     JWT_SECRET: str = "5d6afb04064ead7c083955d6863038fe1c12f6c1eab3f856d4517876d2dfd257"
     JWT_ALGORITHM: str = "HS256"

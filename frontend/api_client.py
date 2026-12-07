@@ -146,3 +146,40 @@ def submit_quiz(
     )
     res.raise_for_status()
     return res.json()
+
+def admin_overview(tenant_id: str = "demo-tenant-a") -> dict:
+    res = requests.get(f"{BACKEND_URL}/admin/overview", params={"tenant_id": tenant_id}, timeout=10)
+    res.raise_for_status()
+    return res.json()
+
+
+def admin_reviews(tenant_id: str = "demo-tenant-a", unrated_only: bool = False) -> list:
+    res = requests.get(
+        f"{BACKEND_URL}/admin/reviews",
+        params={"tenant_id": tenant_id, "unrated_only": unrated_only},
+        timeout=10,
+    )
+    res.raise_for_status()
+    return res.json()
+
+
+def rate_review(review_id: str, rating: int, comment: str = "", tenant_id: str = "demo-tenant-a") -> dict:
+    res = requests.post(
+        f"{BACKEND_URL}/admin/reviews/{review_id}/rate",
+        json={"tenant_id": tenant_id, "rating": rating, "comment": comment or None},
+        timeout=10,
+    )
+    res.raise_for_status()
+    return res.json()
+
+
+def admin_audit(tenant_id: str = "demo-tenant-a") -> list:
+    res = requests.get(f"{BACKEND_URL}/admin/audit", params={"tenant_id": tenant_id}, timeout=10)
+    res.raise_for_status()
+    return res.json()
+
+
+def admin_evaluations() -> list:
+    res = requests.get(f"{BACKEND_URL}/admin/evaluations", timeout=10)
+    res.raise_for_status()
+    return res.json()

@@ -1,6 +1,6 @@
 import uuid
 from typing import List, Optional, Dict, Any
-
+from qdrant_client.models import Modifier
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance,
@@ -43,9 +43,11 @@ def ensure_collection(client: QdrantClient) -> None:
             "dense": VectorParams(size=dim, distance=Distance.COSINE),
         },
         sparse_vectors_config={
-            "sparse": SparseVectorParams(),
+            "sparse": SparseVectorParams(modifier=Modifier.IDF), 
         },
     )
+    
+
 
 
 def upsert_chunks(chunks: List[Dict[str, Any]]) -> int:
@@ -111,6 +113,15 @@ def hybrid_search(
         )
     q_filter = Filter(must=must_filters)
 
+    top_dense = client.query_points(
+        collection_name=settings.QDRANT_COLLECTION,
+        query=q_dense, using="dense",
+        query_filter=q_filter, limit=1, with_payload=False,
+    ).points
+
+    if not top_dense or top_dense[0].score < settings.MIN_DENSE_SCORE:
+            return []
+    
     prefetch_list = [
         Prefetch(query=q_dense, using="dense", filter=q_filter, limit=top_k * 3),
     ]
@@ -145,6 +156,8 @@ def hybrid_search(
             }
         )
     return hits
+
+    
 
 
 def get_document_chunks(

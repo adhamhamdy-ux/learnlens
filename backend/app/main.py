@@ -1,8 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-from app.api import documents, search, chat, summarize, quiz
+from app.api import documents, search, chat, summarize, quiz, admin
 from app.db.init_db import init_db
 
 
@@ -32,7 +31,7 @@ app.include_router(search.router)
 app.include_router(chat.router)
 app.include_router(summarize.router)
 app.include_router(quiz.router)
-
+app.include_router(admin.router)
 
 @app.get("/health")
 def health_check():

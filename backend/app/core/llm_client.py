@@ -2,6 +2,7 @@ import json
 import logging
 import re
 import time
+import os
 from typing import Any, Dict, List, Optional, Tuple, Type, TypeVar
 
 from openai import OpenAI
@@ -17,7 +18,7 @@ def get_llm_client() -> OpenAI:
     if not settings.LLM_API_KEY:
         raise RuntimeError("LLM_API_KEY is not configured in .env")
     return OpenAI(
-        api_key=settings.LLM_API_KEY,
+        api_key=os.environ.get("LLM_API_KEY"),
         base_url=settings.LLM_BASE_URL,
     )
 
