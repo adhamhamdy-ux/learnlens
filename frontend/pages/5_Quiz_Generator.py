@@ -1,10 +1,11 @@
 import streamlit as st
 from api_client import list_documents, generate_quiz, submit_quiz
+from auth_ui import require_login
 
 st.set_page_config(page_title="Quiz Generator — LearnLens", page_icon="🧠", layout="wide")
 st.title("🧠 Quiz Generator")
 
-tenant_id = st.sidebar.selectbox("Active Tenant", ["demo-tenant-a", "demo-tenant-b"])
+tenant_id = require_login()
 
 ready_docs = {}
 try:

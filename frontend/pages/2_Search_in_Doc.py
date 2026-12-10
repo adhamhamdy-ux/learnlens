@@ -1,10 +1,11 @@
 import streamlit as st
 from api_client import list_documents, search_in_doc
+from auth_ui import require_login
 
 st.set_page_config(page_title="Search in Doc — LearnLens", page_icon="🔍", layout="wide")
 st.title("🔍 Search in Doc (Hybrid EN/AR)")
 
-tenant_id = st.sidebar.selectbox("Active Tenant (Week 1 Demo)", ["demo-tenant-a", "demo-tenant-b"])
+tenant_id = require_login() 
 
 doc_options = {"All documents": None}
 try:

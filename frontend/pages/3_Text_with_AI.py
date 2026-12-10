@@ -1,10 +1,11 @@
 import streamlit as st
 from api_client import list_documents, chat_with_ai
+from auth_ui import require_login
 
 st.set_page_config(page_title="Text with AI — LearnLens", page_icon="💬", layout="wide")
 st.title("💬 Text with AI (Grounded Bilingual Chat)")
 
-tenant_id = st.sidebar.selectbox("Active Tenant", ["demo-tenant-a", "demo-tenant-b"])
+tenant_id = require_login()
 
 doc_options = {"All documents": None}
 try:

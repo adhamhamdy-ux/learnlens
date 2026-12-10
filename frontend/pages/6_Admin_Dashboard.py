@@ -7,11 +7,12 @@ from api_client import (
     admin_reviews,
     rate_review,
 )
+from auth_ui import require_login
 
 st.set_page_config(page_title="Admin Dashboard — LearnLens", page_icon="🛡️", layout="wide")
 st.title("🛡️ Admin Dashboard")
 
-tenant_id = st.sidebar.selectbox("Active Tenant", ["demo-tenant-a", "demo-tenant-b"])
+tenant_id = require_login(admin_only=True)
 
 # Targets from the proposal (Section 5.2)
 TARGETS = {

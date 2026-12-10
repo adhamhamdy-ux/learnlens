@@ -1,185 +1,114 @@
 import os
-from typing import Optional, List, Dict
+from typing import Dict, List, Optional
+
 import requests
+import streamlit as st
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://backend:8000")
+
+# tenant_id parameters are kept so existing pages keep working, but they are no
+# longer sent. The backend takes the tenant from the JWT.
+
+
+def _headers() -> dict:
+    token = st.session_state.get("token")
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
+
+def _request(method: str, path: str, timeout: int = 30, **kwargs):
+    res = requests.request(method, f"{BACKEND_URL}{path}", headers=_headers(),
+                           timeout=timeout, **kwargs)
+    if res.status_code == 401 and st.session_state.get("token"):
+        for k in ("token", "user"):  # expired/invalid token: force re-login
+            st.session_state.pop(k, None)
+    if not res.ok:
+        try:
+            detail = res.json().get("detail", res.text)
+        except Exception:
+            detail = res.text
+        raise RuntimeError(f"{res.status_code}: {detail}")
+    return res
 
 
 def check_health() -> dict:
     try:
-        res = requests.get(f"{BACKEND_URL}/health", timeout=3)
-        return res.json()
+        return requests.get(f"{BACKEND_URL}/health", timeout=3).json()
     except Exception as exc:
         return {"status": "error", "detail": str(exc)}
 
 
-def upload_pdf(file_bytes: bytes, filename: str, tenant_id: str = "demo-tenant-a") -> dict:
-    res = requests.post(
-        f"{BACKEND_URL}/documents/upload",
-        files={"file": (filename, file_bytes, "application/pdf")},
-        data={"tenant_id": tenant_id},
-        timeout=120,
-    )
+def login(email: str, password: str) -> dict:
+    res = requests.post(f"{BACKEND_URL}/auth/login",
+                        json={"email": email, "password": password}, timeout=15)
+    if res.status_code == 401:
+        raise RuntimeError("Invalid email or password.")
     res.raise_for_status()
     return res.json()
 
 
-def list_documents(tenant_id: str = "demo-tenant-a") -> list:
-    res = requests.get(
-        f"{BACKEND_URL}/documents",
-        params={"tenant_id": tenant_id},
-        timeout=10,
-    )
-    res.raise_for_status()
-    return res.json()
+def upload_pdf(file_bytes: bytes, filename: str, tenant_id: str = "") -> dict:
+    return _request("POST", "/documents/upload", timeout=300,
+                    files={"file": (filename, file_bytes, "application/pdf")}).json()
 
 
-def search_in_doc(
-    query: str,
-    tenant_id: str = "demo-tenant-a",
-    doc_id: Optional[str] = None,
-    top_k: int = 5,
-) -> dict:
-    res = requests.post(
-        f"{BACKEND_URL}/search",
-        json={
-            "query": query,
-            "tenant_id": tenant_id,
-            "doc_id": doc_id,
-            "top_k": top_k,
-        },
-        timeout=30,
-    )
-    res.raise_for_status()
-    return res.json()
+def list_documents(tenant_id: str = "") -> list:
+    return _request("GET", "/documents", timeout=10).json()
 
 
-def chat_with_ai(
-    query: str,
-    tenant_id: str = "demo-tenant-a",
-    doc_id: Optional[str] = None,
-    history: Optional[List[Dict[str, str]]] = None,
-    top_k: int = 5,
-) -> dict:
-    res = requests.post(
-        f"{BACKEND_URL}/chat",
-        json={
-            "query": query,
-            "tenant_id": tenant_id,
-            "doc_id": doc_id,
-            "top_k": top_k,
-            "history": history or [],
-        },
-        timeout=60,
-    )
-    res.raise_for_status()
-    return res.json()
+def search_in_doc(query: str, tenant_id: str = "", doc_id: Optional[str] = None, top_k: int = 5) -> dict:
+    return _request("POST", "/search",
+                    json={"query": query, "doc_id": doc_id, "top_k": top_k}).json()
 
 
-def summarize_doc(
-    doc_id: str,
-    tenant_id: str = "demo-tenant-a",
-    length: str = "medium",
-    language: str = "en",
-    narrate: bool = False,
-) -> dict:
-    res = requests.post(
-        f"{BACKEND_URL}/summarize",
-        json={
-            "doc_id": doc_id,
-            "tenant_id": tenant_id,
-            "length": length,
-            "language": language,
-            "narrate": narrate,
-        },
-        timeout=120,
-    )
-    res.raise_for_status()
-    return res.json()
+def chat_with_ai(query: str, tenant_id: str = "", doc_id: Optional[str] = None,
+                 history: Optional[List[Dict[str, str]]] = None, top_k: int = 5) -> dict:
+    return _request("POST", "/chat", timeout=60,
+                    json={"query": query, "doc_id": doc_id, "top_k": top_k,
+                          "history": history or []}).json()
+
+
+def summarize_doc(doc_id: str, tenant_id: str = "", length: str = "medium",
+                  language: str = "en", narrate: bool = False) -> dict:
+    return _request("POST", "/summarize", timeout=180,
+                    json={"doc_id": doc_id, "length": length,
+                          "language": language, "narrate": narrate}).json()
 
 
 def fetch_audio(audio_url: str) -> bytes:
-    res = requests.get(f"{BACKEND_URL}{audio_url}", timeout=30)
-    res.raise_for_status()
-    return res.content
+    return _request("GET", audio_url).content
 
 
-def generate_quiz(
-    doc_id: str,
-    tenant_id: str = "demo-tenant-a",
-    num_questions: int = 5,
-    difficulty: str = "medium",
-    language: str = "en",
-    page_start: Optional[int] = None,
-    page_end: Optional[int] = None,
-) -> dict:
-    res = requests.post(
-        f"{BACKEND_URL}/quiz/generate",
-        json={
-            "doc_id": doc_id,
-            "tenant_id": tenant_id,
-            "num_questions": num_questions,
-            "difficulty": difficulty,
-            "language": language,
-            "page_start": page_start,
-            "page_end": page_end,
-        },
-        timeout=120,
-    )
-    res.raise_for_status()
-    return res.json()
+def generate_quiz(doc_id: str, tenant_id: str = "", num_questions: int = 5,
+                  difficulty: str = "medium", language: str = "en",
+                  page_start: Optional[int] = None, page_end: Optional[int] = None) -> dict:
+    return _request("POST", "/quiz/generate", timeout=120,
+                    json={"doc_id": doc_id, "num_questions": num_questions,
+                          "difficulty": difficulty, "language": language,
+                          "page_start": page_start, "page_end": page_end}).json()
 
 
-def submit_quiz(
-    quiz_id: str,
-    answers: Dict[int, str],
-    tenant_id: str = "demo-tenant-a",
-) -> dict:
-    res = requests.post(
-        f"{BACKEND_URL}/quiz/submit",
-        json={
-            "quiz_id": quiz_id,
-            "tenant_id": tenant_id,
-            "answers": {str(k): v for k, v in answers.items()},
-        },
-        timeout=30,
-    )
-    res.raise_for_status()
-    return res.json()
-
-def admin_overview(tenant_id: str = "demo-tenant-a") -> dict:
-    res = requests.get(f"{BACKEND_URL}/admin/overview", params={"tenant_id": tenant_id}, timeout=10)
-    res.raise_for_status()
-    return res.json()
+def submit_quiz(quiz_id: str, answers: Dict[int, str], tenant_id: str = "") -> dict:
+    return _request("POST", "/quiz/submit",
+                    json={"quiz_id": quiz_id,
+                          "answers": {str(k): v for k, v in answers.items()}}).json()
 
 
-def admin_reviews(tenant_id: str = "demo-tenant-a", unrated_only: bool = False) -> list:
-    res = requests.get(
-        f"{BACKEND_URL}/admin/reviews",
-        params={"tenant_id": tenant_id, "unrated_only": unrated_only},
-        timeout=10,
-    )
-    res.raise_for_status()
-    return res.json()
+def admin_overview(tenant_id: str = "") -> dict:
+    return _request("GET", "/admin/overview").json()
 
 
-def rate_review(review_id: str, rating: int, comment: str = "", tenant_id: str = "demo-tenant-a") -> dict:
-    res = requests.post(
-        f"{BACKEND_URL}/admin/reviews/{review_id}/rate",
-        json={"tenant_id": tenant_id, "rating": rating, "comment": comment or None},
-        timeout=10,
-    )
-    res.raise_for_status()
-    return res.json()
+def admin_reviews(tenant_id: str = "", unrated_only: bool = False) -> list:
+    return _request("GET", "/admin/reviews", params={"unrated_only": unrated_only}).json()
 
 
-def admin_audit(tenant_id: str = "demo-tenant-a") -> list:
-    res = requests.get(f"{BACKEND_URL}/admin/audit", params={"tenant_id": tenant_id}, timeout=10)
-    res.raise_for_status()
-    return res.json()
+def rate_review(review_id: str, rating: int, comment: str = "", tenant_id: str = "") -> dict:
+    return _request("POST", f"/admin/reviews/{review_id}/rate",
+                    json={"rating": rating, "comment": comment or None}).json()
+
+
+def admin_audit(tenant_id: str = "") -> list:
+    return _request("GET", "/admin/audit").json()
 
 
 def admin_evaluations() -> list:
-    res = requests.get(f"{BACKEND_URL}/admin/evaluations", timeout=10)
-    res.raise_for_status()
-    return res.json()
+    return _request("GET", "/admin/evaluations").json()

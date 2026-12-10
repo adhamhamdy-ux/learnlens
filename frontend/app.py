@@ -1,7 +1,9 @@
 import streamlit as st
 from api_client import check_health
+from auth_ui import require_login
 
 st.set_page_config(page_title="LearnLens", page_icon="📚", layout="wide")
+tenant_id = require_login()
 
 st.markdown(
     """

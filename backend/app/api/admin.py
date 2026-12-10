@@ -4,21 +4,19 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.api.deps import require_admin
+from app.core.security import AuthUser
 from app.db.models import AuditLog, Document, EvaluationRun, Quiz, Review
 from app.db.session import get_db
-from app.schemas.admin import (
-    AuditOut,
-    EvaluationRunOut,
-    OverviewOut,
-    RateRequest,
-    ReviewOut,
-)
+from app.schemas.admin import AuditOut, EvaluationRunOut, OverviewOut, RateRequest, ReviewOut
 
-router = APIRouter(prefix="/admin", tags=["Admin"])
+# Every route needs the admin role; tenant always comes from the token.
+router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(require_admin)])
 
 
 @router.get("/overview", response_model=OverviewOut)
-def overview(tenant_id: str = "demo-tenant-a", db: Session = Depends(get_db)):
+def overview(admin: AuthUser = Depends(require_admin), db: Session = Depends(get_db)):
+    tenant_id = admin.tenant_id
     status_rows = (
         db.query(Document.status, func.count(Document.id))
         .filter(Document.tenant_id == tenant_id)
@@ -33,7 +31,6 @@ def overview(tenant_id: str = "demo-tenant-a", db: Session = Depends(get_db)):
         .filter(Quiz.tenant_id == tenant_id, Quiz.score.isnot(None))
         .scalar()
     )
-
     traces = db.query(func.count(Review.id)).filter(Review.tenant_id == tenant_id).scalar() or 0
     rated = (
         db.query(func.count(Review.id))
@@ -55,7 +52,6 @@ def overview(tenant_id: str = "demo-tenant-a", db: Session = Depends(get_db)):
     distribution = {i: 0 for i in range(1, 6)}
     for r, c in dist_rows:
         distribution[int(r)] = c
-
     events = db.query(func.count(AuditLog.id)).filter(AuditLog.tenant_id == tenant_id).scalar() or 0
 
     return OverviewOut(
@@ -73,22 +69,27 @@ def overview(tenant_id: str = "demo-tenant-a", db: Session = Depends(get_db)):
 
 @router.get("/reviews", response_model=List[ReviewOut])
 def list_reviews(
-    tenant_id: str = "demo-tenant-a",
     unrated_only: bool = False,
     limit: int = 50,
+    admin: AuthUser = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Review).filter(Review.tenant_id == tenant_id)
+    q = db.query(Review).filter(Review.tenant_id == admin.tenant_id)
     if unrated_only:
         q = q.filter(Review.rating.is_(None))
-    return q.order_by(Review.created_at.desc()).limit(limit).all()
+    return q.order_by(Review.created_at.desc()).limit(min(limit, 200)).all()
 
 
 @router.post("/reviews/{review_id}/rate", response_model=ReviewOut)
-def rate_review(review_id: str, payload: RateRequest, db: Session = Depends(get_db)):
+def rate_review(
+    review_id: str,
+    payload: RateRequest,
+    admin: AuthUser = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
     review = (
         db.query(Review)
-        .filter(Review.id == review_id, Review.tenant_id == payload.tenant_id)
+        .filter(Review.id == review_id, Review.tenant_id == admin.tenant_id)
         .first()
     )
     if not review:
@@ -101,16 +102,24 @@ def rate_review(review_id: str, payload: RateRequest, db: Session = Depends(get_
 
 
 @router.get("/audit", response_model=List[AuditOut])
-def audit_log(tenant_id: str = "demo-tenant-a", limit: int = 100, db: Session = Depends(get_db)):
+def audit_log(
+    limit: int = 100, admin: AuthUser = Depends(require_admin), db: Session = Depends(get_db)
+):
     return (
         db.query(AuditLog)
-        .filter(AuditLog.tenant_id == tenant_id)
+        .filter(AuditLog.tenant_id == admin.tenant_id)
         .order_by(AuditLog.created_at.desc())
-        .limit(limit)
+        .limit(min(limit, 500))
         .all()
     )
 
 
 @router.get("/evaluations", response_model=List[EvaluationRunOut])
 def evaluations(limit: int = 20, db: Session = Depends(get_db)):
-    return db.query(EvaluationRun).order_by(EvaluationRun.created_at.desc()).limit(limit).all()
+    # Evaluation runs are system-wide (not tenant data), visible to any tenant admin.
+    return (
+        db.query(EvaluationRun)
+        .order_by(EvaluationRun.created_at.desc())
+        .limit(min(limit, 100))
+        .all()
+    )

@@ -12,9 +12,14 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL: str = "BAAI/bge-m3"
     MIN_DENSE_SCORE: float = 0.35
 
-    JWT_SECRET: str = "5d6afb04064ead7c083955d6863038fe1c12f6c1eab3f856d4517876d2dfd257"
+    JWT_SECRET: str 
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 1440
+
+    DEMO_PASSWORD: str = ""
+    CORS_ORIGINS: str = "http://localhost:8501"  # comma-separated
+    MAX_UPLOAD_MB: int = 25
+
 
     DATABASE_URL: str = "postgresql://learnlens:learnlens_pass@postgres:5432/learnlens"
     QDRANT_URL: str = "http://qdrant:6333"
@@ -23,3 +28,6 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+if len(settings.JWT_SECRET) < 32:
+    raise RuntimeError("JWT_SECRET must be at least 32 characters. Set it in .env.")
