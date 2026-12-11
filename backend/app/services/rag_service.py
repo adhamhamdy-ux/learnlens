@@ -1,13 +1,15 @@
-from typing import Optional, List
-from sqlalchemy.orm import Session
 import json
-from app.core.llm_client import chat_completion, _extract_json_text
-from app.db.models import Review,Document
-from app.schemas.chat import ChatMessage, ChatResponse, Citation
-from app.services.vector_store import hybrid_search,get_document_chunks
-from app.core.injection_guard import filter_chunks
 import re
+from typing import List, Optional
+
+from sqlalchemy.orm import Session
+
+from app.core.injection_guard import filter_chunks
+from app.core.llm_client import chat_completion, _extract_json_text
+from app.db.models import Document, Review
+from app.schemas.chat import ChatMessage, ChatResponse, Citation
 from app.services.access import owned_doc_ids
+from app.services.vector_store import get_document_chunks, hybrid_search
 
 SYSTEM_PROMPT = """You are LearnLens, a strictly source-grounded bilingual study assistant.
 Rules:
@@ -38,20 +40,24 @@ Invite them to ask about their uploaded documents.
 NEVER answer factual or general-knowledge questions, and never invent document content.
 If asked one, reply only: "Not found in your documents." (Arabic: "غير موجود في مستنداتك.")"""
 
-_CITE_RE = re.compile(r"p\.\s*\d+|ص\.?\s*\d+", re.IGNORECASE)
+_CITE_RE = re.compile(r"p\.\s*\d+|ص\.?\s*\d+|صفحة\s*\d+", re.IGNORECASE)
 _AR_RE = re.compile(r"[\u0600-\u06FF]")
 
 
 def _refusal_text(query: str) -> str:
     return "غير موجود في مستنداتك." if _AR_RE.search(query) else "Not found in your documents."
+
+
 def _is_refusal(text: str) -> bool:
     lowered = text.strip().lower()
     return "not found in your documents" in lowered or "غير موجود في مستنداتك" in text
+
 
 def _clean_history(history):
     return [m for m in (history or [])
             if m.role in ("user", "assistant")
             and not (m.role == "assistant" and _is_refusal(m.content))][-6:]
+
 
 def answer_with_rag(
     query: str,
@@ -74,16 +80,21 @@ def answer_with_rag(
         return ChatResponse(answer=text, citations=[], found_in_docs=False,
                             metrics={**metrics, "intent": "chitchat"})
 
-    hits = hybrid_search(query=search_query, tenant_id=tenant_id, doc_id=doc_id, top_k=top_k,min_score=0.0 if doc_id else None,)
-    hits = filter_chunks(hits, tenant_id=tenant_id, user_id=user_id, db=db)
-    
-    if not hits:
-        return ChatResponse(
-            answer="Not found in your documents.",
-            citations=[],
-            found_in_docs=False,
-            metrics={"retrieved_chunks": 0},
+    my_docs = owned_doc_ids(db, tenant_id, user_id)   # only this user's documents
+
+    if intent == "doc_overview":
+        hits = _overview_hits(tenant_id, doc_id, db, user_id)
+    else:
+        hits = hybrid_search(
+            query=search_query, tenant_id=tenant_id, doc_id=doc_id, top_k=top_k,
+            min_score=0.0 if doc_id else None,
+            doc_ids=my_docs,
         )
+    hits = filter_chunks(hits, tenant_id=tenant_id, user_id=user_id, db=db)
+
+    if not hits:
+        return ChatResponse(answer=_refusal_text(query), citations=[],
+                            found_in_docs=False, metrics={"retrieved_chunks": 0})
 
     context_blocks = []
     for idx, h in enumerate(hits, start=1):
@@ -93,30 +104,18 @@ def answer_with_rag(
     delimited_context = "<context>\n" + "\n\n---\n\n".join(context_blocks) + "\n</context>"
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-    # Short conversation memory (last 4 turns max)
-    if history:
-        for msg in history[-4:]:
-            if msg.role in ("user", "assistant"):
-                messages.append({"role": msg.role, "content": msg.content})
-
-    messages.append(
-        {
-            "role": "user",
-            "content": f"{delimited_context}\n\nQuestion: {query}",
-        }
-    )
+    for msg in history[-4:]:
+        messages.append({"role": msg.role, "content": msg.content})
+    messages.append({"role": "user", "content": f"{delimited_context}\n\nQuestion: {query}"})
 
     answer_text, metrics = chat_completion(messages, temperature=0.1, max_tokens=1200)
     found = not _is_refusal(answer_text)
-
-    found = not _is_refusal(answer_text)
-    # Grounded or silent: a real answer must cite at least one page, otherwise it came from
-    # the model's own knowledge, so replace it with the refusal.
+    # Grounded or silent: a real answer must cite a page, otherwise replace it with the refusal
     if found and not _CITE_RE.search(answer_text):
         answer_text = _refusal_text(query)
         found = False
 
-    # Save trace for Week 4 RAGAS evaluation & human review queue
+    # Save trace for RAGAS evaluation and the human review queue
     try:
         db.add(
             Review(
@@ -135,12 +134,9 @@ def answer_with_rag(
         db.rollback()
 
     citations = [Citation(**h) for h in hits] if found else []
-    return ChatResponse(
-        answer=answer_text,
-        citations=citations,
-        found_in_docs=found,
-        metrics=metrics,
-    )
+    return ChatResponse(answer=answer_text, citations=citations,
+                        found_in_docs=found, metrics=metrics)
+
 
 def _route(query, history):
     convo = "\n".join(f"{m.role}: {m.content[:300]}" for m in history[-4:])
@@ -151,16 +147,20 @@ def _route(query, history):
             temperature=0, max_tokens=400, json_mode=True,
         )
         data = json.loads(_extract_json_text(raw))
-        if data.get("intent") in ("chitchat", "doc_question","doc_question"):
+        if data.get("intent") in ("chitchat", "doc_overview", "doc_question"):
             return data["intent"], (data.get("standalone_query") or query).strip()
     except Exception:
         pass
     return "doc_question", query
 
-def _overview_hits(tenant_id: str, doc_id: Optional[str], user_id: str, db: Session, max_chars: int = 9000):
-    """Load the document's own chunks (no search) for 'what is in the file' questions."""
+
+def _overview_hits(tenant_id: str, doc_id: Optional[str], db: Session, user_id: str,
+                   max_chars: int = 9000):
+    """Load the user's own document chunks (no search) for 'what is in the file' questions."""
     base = db.query(Document).filter(
-        Document.tenant_id == tenant_id, Document.owner_id == user_id, Document.status == "ready"
+        Document.tenant_id == tenant_id,
+        Document.owner_id == user_id,
+        Document.status == "ready",
     )
     if doc_id:
         docs = base.filter(Document.id == doc_id).all()
