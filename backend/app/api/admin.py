@@ -16,43 +16,60 @@ router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(requir
 
 @router.get("/overview", response_model=OverviewOut)
 def overview(admin: AuthUser = Depends(require_admin), db: Session = Depends(get_db)):
-    tenant_id = admin.tenant_id
+    tenant_id, user_id = admin.tenant_id, admin.id
+
+    # Documents owned by this user only
     status_rows = (
         db.query(Document.status, func.count(Document.id))
-        .filter(Document.tenant_id == tenant_id)
+        .filter(Document.tenant_id == tenant_id, Document.owner_id == user_id)
         .group_by(Document.status)
         .all()
     )
     docs_by_status = {s: c for s, c in status_rows}
 
-    quizzes = db.query(func.count(Quiz.id)).filter(Quiz.tenant_id == tenant_id).scalar() or 0
+    # Quizzes have no user column, so scope them through the user's own documents
+    my_doc_ids = db.query(Document.id).filter(
+        Document.tenant_id == tenant_id, Document.owner_id == user_id
+    )
+    quiz_filter = (Quiz.tenant_id == tenant_id, Quiz.doc_id.in_(my_doc_ids))
+    quizzes = db.query(func.count(Quiz.id)).filter(*quiz_filter).scalar() or 0
     avg_quiz = (
         db.query(func.avg(Quiz.score))
-        .filter(Quiz.tenant_id == tenant_id, Quiz.score.isnot(None))
+        .filter(*quiz_filter, Quiz.score.isnot(None))
         .scalar()
     )
-    traces = db.query(func.count(Review.id)).filter(Review.tenant_id == tenant_id).scalar() or 0
+
+    # Chat answers and ratings by this user only
+    review_filter = (Review.tenant_id == tenant_id, Review.user_id == user_id)
+    traces = db.query(func.count(Review.id)).filter(*review_filter).scalar() or 0
     rated = (
         db.query(func.count(Review.id))
-        .filter(Review.tenant_id == tenant_id, Review.rating.isnot(None))
+        .filter(*review_filter, Review.rating.isnot(None))
         .scalar()
         or 0
     )
     avg_rating = (
         db.query(func.avg(Review.rating))
-        .filter(Review.tenant_id == tenant_id, Review.rating.isnot(None))
+        .filter(*review_filter, Review.rating.isnot(None))
         .scalar()
     )
     dist_rows = (
         db.query(Review.rating, func.count(Review.id))
-        .filter(Review.tenant_id == tenant_id, Review.rating.isnot(None))
+        .filter(*review_filter, Review.rating.isnot(None))
         .group_by(Review.rating)
         .all()
     )
     distribution = {i: 0 for i in range(1, 6)}
     for r, c in dist_rows:
         distribution[int(r)] = c
-    events = db.query(func.count(AuditLog.id)).filter(AuditLog.tenant_id == tenant_id).scalar() or 0
+
+    # Security events caused by this user only
+    events = (
+        db.query(func.count(AuditLog.id))
+        .filter(AuditLog.tenant_id == tenant_id, AuditLog.user_id == user_id)
+        .scalar()
+        or 0
+    )
 
     return OverviewOut(
         documents=sum(docs_by_status.values()),
@@ -65,7 +82,6 @@ def overview(admin: AuthUser = Depends(require_admin), db: Session = Depends(get
         rating_distribution=distribution,
         security_events=events,
     )
-
 
 @router.get("/reviews", response_model=List[ReviewOut])
 def list_reviews(

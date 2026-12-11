@@ -115,7 +115,7 @@ def hybrid_search(
         must_filters.append(FieldCondition(key="doc_id", match=MatchAny(any=doc_ids)))
     if doc_id:
         must_filters.append(FieldCondition(key="doc_id", match=MatchValue(value=doc_id)))
-
+        q_filter = Filter(must=must_filters)
     top_dense = client.query_points(
         collection_name=settings.QDRANT_COLLECTION,
         query=q_dense, using="dense",

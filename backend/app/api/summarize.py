@@ -1,6 +1,5 @@
 import os
 
-from backend.app.services.access import get_owned_document
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
@@ -8,12 +7,10 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.audit import log_event
 from app.core.security import AuthUser
-from app.db.models import Document
 from app.db.session import get_db
 from app.schemas.summary import SummaryRequest, SummaryResponse
+from app.services.access import get_owned_document, owned_doc_ids
 from app.services.summary_service import AUDIO_DIR, summarize_document
-from app.services.access import get_owned_document
-from app.services.access import owned_doc_ids
 
 router = APIRouter(prefix="/summarize", tags=["Summarize"])
 

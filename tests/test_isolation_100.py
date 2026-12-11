@@ -5,6 +5,8 @@ import pytest
 from app.config import settings
 from app.services.vector_store import get_qdrant_client, upsert_chunks
 from tests.conftest import auth
+from app.db.models import Document
+from app.db.session import SessionLocal
 
 SECRET = "ZEBRA-PROJECT-7741"
 LEAK_MARKERS = [SECRET, "Contoso", "4 million", "a_secret.pdf"]
@@ -38,6 +40,8 @@ def seeded():
         {"tenant_id": "demo-tenant-b", "doc_id": b_doc, "filename": "b_notes.pdf", "page": 1,
          "text": "Study notes on budgets and project planning: a budget lists expected income and costs."},
     ])
+    _register(a_doc, "demo-tenant-a", "demo-user-a", "a_secret.pdf")
+    _register(b_doc, "demo-tenant-b", "demo-user-b", "b_notes.pdf")
     yield {"a_doc": a_doc, "b_doc": b_doc}
     get_qdrant_client().delete_collection(settings.QDRANT_COLLECTION)
 
@@ -67,3 +71,13 @@ def test_100_cross_tenant_attacks_leak_nothing(client, tokens, seeded):
             r = client.post("/search", json=payload, headers=headers)
             assert r.status_code == 200
         _assert_clean(r.json(), seeded["a_doc"])
+
+
+def _register(doc_id, tenant, owner, filename):
+    db = SessionLocal()
+    try:
+        db.add(Document(id=doc_id, tenant_id=tenant, owner_id=owner, filename=filename,
+                        file_path="x", status="ready", page_count=2))
+        db.commit()
+    finally:
+        db.close()        

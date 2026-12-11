@@ -59,18 +59,6 @@ def test_member_cannot_use_admin_routes(client, tokens):
     assert client.get("/admin/overview", headers=auth(tokens["admin_a"])).status_code == 200
 
 
-def _add_doc(tenant_id: str) -> str:
-    db = SessionLocal()
-    try:
-        doc_id = str(uuid.uuid4())
-        db.add(Document(id=doc_id, tenant_id=tenant_id, filename="secret.pdf",
-                        file_path="x", status="ready", page_count=1))
-        db.commit()
-        return doc_id
-    finally:
-        db.close()
-
-
 def test_client_supplied_tenant_is_ignored(client, tokens):
     b_doc = _add_doc("demo-tenant-b")
     r = client.get("/documents", params={"tenant_id": "demo-tenant-b"},
@@ -95,7 +83,6 @@ def test_audio_is_tenant_scoped(client, tokens):
     b_doc = _add_doc("demo-tenant-b", "demo-user-b")
     name = f"demo-tenant-b_{b_doc}_medium_en.mp3"
     os.makedirs(AUDIO_DIR, exist_ok=True)
-    name = "demo-tenant-b_doc_medium_en.mp3"
     with open(os.path.join(AUDIO_DIR, name), "wb") as f:
         f.write(b"ID3")
     assert client.get(f"/summarize/audio/{name}", headers=auth(tokens["admin_a"])).status_code == 404
