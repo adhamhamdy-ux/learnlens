@@ -80,7 +80,7 @@ def test_client_supplied_tenant_is_ignored(client, tokens):
 
 
 def test_cross_tenant_document_access_is_404(client, tokens):
-    b_doc = _add_doc("demo-tenant-b")
+    b_doc = _add_doc("demo-tenant-b","demo-user-b")
     h = auth(tokens["admin_a"])
     assert client.post("/summarize", json={"doc_id": b_doc, "tenant_id": "demo-tenant-b"},
                        headers=h).status_code == 404
@@ -92,6 +92,8 @@ def test_cross_tenant_document_access_is_404(client, tokens):
 
 
 def test_audio_is_tenant_scoped(client, tokens):
+    b_doc = _add_doc("demo-tenant-b", "demo-user-b")
+    name = f"demo-tenant-b_{b_doc}_medium_en.mp3"
     os.makedirs(AUDIO_DIR, exist_ok=True)
     name = "demo-tenant-b_doc_medium_en.mp3"
     with open(os.path.join(AUDIO_DIR, name), "wb") as f:
@@ -107,3 +109,15 @@ def test_admin_creates_user_only_in_own_tenant(client, tokens):
     assert r.status_code == 201 and r.json()["tenant_id"] == "demo-tenant-a"
     assert client.post("/auth/users", json={"email": "x@y.z", "password": "longenough1"},
                        headers=auth(tokens["member_a"])).status_code == 403
+
+
+def _add_doc(tenant_id: str, owner_id: str = None) -> str:
+    db = SessionLocal()
+    try:
+        doc_id = str(uuid.uuid4())
+        db.add(Document(id=doc_id, tenant_id=tenant_id, owner_id=owner_id, filename="secret.pdf",
+                        file_path="x", status="ready", page_count=1))
+        db.commit()
+        return doc_id
+    finally:
+        db.close()    

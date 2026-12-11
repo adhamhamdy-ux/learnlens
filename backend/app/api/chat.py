@@ -1,7 +1,9 @@
+from app.core.injection_guard import guard_query
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.injection_guard import guard_query
 from app.core.security import AuthUser
 from app.db.session import get_db
 from app.schemas.chat import ChatRequest, ChatResponse
@@ -15,7 +17,7 @@ def chat_with_docs( payload: ChatRequest, user: AuthUser = Depends(get_current_u
     if not payload.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty.")
 
-    user_id = "demo-user-b" if payload.tenant_id == "demo-tenant-b" else "demo-user-a"
+    guard_query(payload.query, user.tenant_id, user.id, db)
     try:
          return answer_with_rag(
             query=payload.query,
@@ -26,5 +28,7 @@ def chat_with_docs( payload: ChatRequest, user: AuthUser = Depends(get_current_u
             history=payload.history,
             user_id=user.id,
         )
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Chat failed: {exc}")

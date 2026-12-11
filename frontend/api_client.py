@@ -120,3 +120,6 @@ def list_users() -> list:
 def create_user(email: str, password: str, role: str = "member") -> dict:
     return _request("POST", "/auth/users",
                     json={"email": email, "password": password, "role": role}).json()
+
+def delete_document(doc_id: str) -> dict:
+    return _request("DELETE", f"/documents/{doc_id}", timeout=60).json()

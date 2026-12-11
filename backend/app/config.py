@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     TTS_MODEL: str = "tts-1"
 
     EMBEDDING_MODEL: str = "BAAI/bge-m3"
-    MIN_DENSE_SCORE: float = 0.35
+    MIN_DENSE_SCORE: float = 0.2
 
     JWT_SECRET: str 
     JWT_ALGORITHM: str = "HS256"
@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     QDRANT_URL: str = "http://qdrant:6333"
     QDRANT_COLLECTION: str = "learnlens_chunks"
     STORAGE_DIR: str = "/app/storage"
+
+    INJECTION_LLM_ENABLED: bool = True
 
 
 settings = Settings()

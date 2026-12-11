@@ -7,6 +7,8 @@ from app.db.models import Document
 from app.db.session import get_db
 from app.schemas.quiz import QuizGenerateRequest, QuizOut, QuizSubmitRequest, QuizSubmitResponse
 from app.services.quiz_service import generate_quiz, grade_quiz
+from app.db.models import Quiz
+from app.services.access import get_owned_document
 
 router = APIRouter(prefix="/quiz", tags=["Quiz"])
 
@@ -15,13 +17,9 @@ router = APIRouter(prefix="/quiz", tags=["Quiz"])
 def create_quiz(
     payload: QuizGenerateRequest, user: AuthUser = Depends(get_current_user), db: Session = Depends(get_db)
 ):
-    doc = (
-        db.query(Document)
-        .filter(Document.id == payload.doc_id, Document.tenant_id == user.tenant_id)
-        .first()
-    )
+    doc = get_owned_document(db, user.tenant_id, user.id, payload.doc_id)
     if not doc:
-        raise HTTPException(status_code=404, detail="Document not found for this tenant.")
+        raise HTTPException(status_code=404, detail="Document not found.")
     if doc.status != "ready":
         raise HTTPException(status_code=400, detail=f"Document is not ready (status={doc.status}).")
 
@@ -44,6 +42,10 @@ def create_quiz(
 def submit_quiz(
     payload: QuizSubmitRequest, user: AuthUser = Depends(get_current_user), db: Session = Depends(get_db)
 ):
+    quiz = db.query(Quiz).filter(Quiz.id == payload.quiz_id, Quiz.tenant_id == user.tenant_id).first()
+    if not quiz or not get_owned_document(db, user.tenant_id, user.id, quiz.doc_id):
+        raise HTTPException(status_code=404, detail="Quiz not found.")
+    
     try:
         return grade_quiz(db=db, tenant_id=user.tenant_id,
                           quiz_id=payload.quiz_id, answers=payload.answers)

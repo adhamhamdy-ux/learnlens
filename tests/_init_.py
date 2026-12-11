@@ -7,6 +7,9 @@ os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
 os.environ["DEMO_PASSWORD"] = "demo-pass-123"
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP}/test.db"
 os.environ["STORAGE_DIR"] = _TMP
+os.environ.setdefault("QDRANT_URL", "http://localhost:6333")  
+os.environ["QDRANT_COLLECTION"] = "learnlens_test"          
+os.environ["INJECTION_LLM_ENABLED"] = "false"
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 
 import pytest  # noqa: E402

@@ -29,6 +29,7 @@ class Document(Base):
     __tablename__ = "documents"
     id = Column(String, primary_key=True, default=gen_uuid)
     tenant_id = Column(String, ForeignKey("tenants.id"), nullable=False, index=True)
+    owner_id = Column(String, nullable=True, index=True)  
     filename = Column(String, nullable=False)
     file_path = Column(String, nullable=False)
     status = Column(String, default="processing", nullable=False)  # processing | ready | error

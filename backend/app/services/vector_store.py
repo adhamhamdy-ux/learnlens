@@ -15,6 +15,8 @@ from qdrant_client.models import (
     Prefetch,
     FusionQuery,
     Fusion,
+    MatchAny,
+    FilterSelector
 )
 
 from app.config import settings
@@ -93,6 +95,8 @@ def hybrid_search(
     tenant_id: str,
     doc_id: Optional[str] = None,
     top_k: int = 5,
+    min_score: Optional[float] = None,
+    doc_ids: Optional[List[str]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Single shared tenant-filtered hybrid search (Dense + Sparse + RRF fusion).
@@ -104,14 +108,13 @@ def hybrid_search(
     q_dense = embed_dense([query])[0]
     s_indices, s_values = embed_sparse_bm25(query)
 
-    must_filters = [
-        FieldCondition(key="tenant_id", match=MatchValue(value=tenant_id))
-    ]
+    must_filters = [FieldCondition(key="tenant_id", match=MatchValue(value=tenant_id))]
+    if doc_ids is not None:
+        if not doc_ids:
+            return []            # user owns nothing, so nothing to search
+        must_filters.append(FieldCondition(key="doc_id", match=MatchAny(any=doc_ids)))
     if doc_id:
-        must_filters.append(
-            FieldCondition(key="doc_id", match=MatchValue(value=doc_id))
-        )
-    q_filter = Filter(must=must_filters)
+        must_filters.append(FieldCondition(key="doc_id", match=MatchValue(value=doc_id)))
 
     top_dense = client.query_points(
         collection_name=settings.QDRANT_COLLECTION,
@@ -119,8 +122,9 @@ def hybrid_search(
         query_filter=q_filter, limit=1, with_payload=False,
     ).points
 
-    if not top_dense or top_dense[0].score < settings.MIN_DENSE_SCORE:
-            return []
+    threshold = settings.MIN_DENSE_SCORE if min_score is None else min_score
+    if not top_dense or top_dense[0].score < threshold:
+        return []
     
     prefetch_list = [
         Prefetch(query=q_dense, using="dense", filter=q_filter, limit=top_k * 3),
@@ -207,3 +211,15 @@ def get_document_chunks(
         )
     chunks.sort(key=lambda c: c["page"])
     return chunks
+
+
+def delete_document_vectors(tenant_id: str, doc_id: str) -> None:
+    client = get_qdrant_client()
+    ensure_collection(client)
+    client.delete(
+        collection_name=settings.QDRANT_COLLECTION,
+        points_selector=FilterSelector(filter=Filter(must=[
+            FieldCondition(key="tenant_id", match=MatchValue(value=tenant_id)),
+            FieldCondition(key="doc_id", match=MatchValue(value=doc_id)),
+        ])),
+    )

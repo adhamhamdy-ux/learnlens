@@ -1,5 +1,6 @@
 import os
 
+from backend.app.services.access import get_owned_document
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
@@ -11,6 +12,8 @@ from app.db.models import Document
 from app.db.session import get_db
 from app.schemas.summary import SummaryRequest, SummaryResponse
 from app.services.summary_service import AUDIO_DIR, summarize_document
+from app.services.access import get_owned_document
+from app.services.access import owned_doc_ids
 
 router = APIRouter(prefix="/summarize", tags=["Summarize"])
 
@@ -19,13 +22,10 @@ router = APIRouter(prefix="/summarize", tags=["Summarize"])
 def summarize_doc(
     payload: SummaryRequest, user: AuthUser = Depends(get_current_user), db: Session = Depends(get_db)
 ):
-    doc = (
-        db.query(Document)
-        .filter(Document.id == payload.doc_id, Document.tenant_id == user.tenant_id)
-        .first()
-    )
+    doc = get_owned_document(db, user.tenant_id, user.id, payload.doc_id)
     if not doc:
-        raise HTTPException(status_code=404, detail="Document not found for this tenant.")
+        raise HTTPException(status_code=404, detail="Document not found.")
+    
     if doc.status != "ready":
         raise HTTPException(status_code=400, detail=f"Document is not ready (status={doc.status}).")
 
@@ -47,10 +47,10 @@ def get_narration_audio(
     filename: str, user: AuthUser = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     safe_name = os.path.basename(filename)
-    # Audio files are named "<tenant_id>_<doc_id>_...": only the owning tenant may fetch them
-    if not safe_name.startswith(f"{user.tenant_id}_"):
+    mine = owned_doc_ids(db, user.tenant_id, user.id)
+    if not any(safe_name.startswith(f"{user.tenant_id}_{d}_") for d in mine):
         log_event("forbidden", user.tenant_id, user.id,
-                  {"reason": "cross_tenant_audio", "file": safe_name}, db=db)
+                  {"reason": "cross_user_audio", "file": safe_name}, db=db)
         raise HTTPException(status_code=404, detail="Audio file not found.")
     path = os.path.join(AUDIO_DIR, safe_name)
     if not os.path.exists(path):

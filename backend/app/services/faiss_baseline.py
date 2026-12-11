@@ -44,3 +44,21 @@ def add_to_faiss_baseline(chunks: List[Dict[str, Any]]) -> None:
     faiss.write_index(index, INDEX_PATH)
     with open(META_PATH, "w", encoding="utf-8") as f:
         json.dump(metadata, f, ensure_ascii=False)
+
+
+def remove_from_faiss_baseline(doc_id: str) -> None:
+    if not (os.path.exists(INDEX_PATH) and os.path.exists(META_PATH)):
+        return
+    with open(META_PATH, "r", encoding="utf-8") as f:
+        metadata = json.load(f)
+    keep = [i for i, m in enumerate(metadata) if m.get("doc_id") != doc_id]
+    if len(keep) == len(metadata):
+        return
+    index = faiss.read_index(INDEX_PATH)
+    vecs = index.reconstruct_n(0, index.ntotal)
+    new_index = faiss.IndexFlatIP(index.d)
+    if keep:
+        new_index.add(vecs[keep])
+    faiss.write_index(new_index, INDEX_PATH)
+    with open(META_PATH, "w", encoding="utf-8") as f:
+        json.dump([metadata[i] for i in keep], f, ensure_ascii=False)        
