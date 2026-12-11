@@ -112,3 +112,11 @@ def admin_audit(tenant_id: str = "") -> list:
 
 def admin_evaluations() -> list:
     return _request("GET", "/admin/evaluations").json()
+
+def list_users() -> list:
+    return _request("GET", "/auth/users").json()
+
+
+def create_user(email: str, password: str, role: str = "member") -> dict:
+    return _request("POST", "/auth/users",
+                    json={"email": email, "password": password, "role": role}).json()

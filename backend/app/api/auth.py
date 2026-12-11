@@ -15,6 +15,7 @@ from app.core.security import (
 from app.db.models import User
 from app.db.session import get_db
 from app.schemas.auth import CreateUserRequest, LoginRequest, TokenResponse, UserOut
+from typing import List
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -71,3 +72,13 @@ def create_user(
     db.commit()
     db.refresh(user)
     return user
+
+@router.get("/users", response_model=List[UserOut])
+def list_users(admin: AuthUser = Depends(require_admin), db: Session = Depends(get_db)):
+    """Users of the admin's own tenant only."""
+    return (
+        db.query(User)
+        .filter(User.tenant_id == admin.tenant_id)
+        .order_by(User.created_at)
+        .all()
+    )

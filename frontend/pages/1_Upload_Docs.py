@@ -22,6 +22,6 @@ try:
     if not docs:
         st.info("No documents uploaded for this tenant yet.")
     else:
-        st.dataframe(docs, use_container_width=True)
+        st.dataframe(docs, width="stretch")
 except Exception as exc:
     st.warning(f"Could not fetch documents: {exc}")

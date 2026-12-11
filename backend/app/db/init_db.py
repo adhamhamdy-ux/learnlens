@@ -1,7 +1,7 @@
 import logging
 
 from app.config import settings
-from app.core.security import hash_password
+from app.core.security import hash_password,verify_password
 from app.db import models  # noqa: F401
 from app.db.models import Tenant, User
 from app.db.session import Base, SessionLocal, engine
@@ -32,10 +32,11 @@ def init_db():
             pw_hash = hash_password(settings.DEMO_PASSWORD)
             for uid, tid, email, role in DEMO_USERS:
                 user = db.query(User).filter(User.id == uid).first()
-                if not user:
-                    db.add(User(id=uid, tenant_id=tid, email=email, password_hash=pw_hash, role=role))
-                elif not user.password_hash.startswith("$2"):
-                    user.password_hash = pw_hash  # replace the old "demo" placeholder
+        if not user:
+            db.add(User(id=uid, tenant_id=tid, email=email,
+                        password_hash=pw_hash, role=role))
+        elif not verify_password(settings.DEMO_PASSWORD, user.password_hash):
+            user.password_hash = pw_hash
         db.commit()
     finally:
         db.close()

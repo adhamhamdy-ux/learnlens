@@ -6,6 +6,9 @@ from api_client import (
     admin_overview,
     admin_reviews,
     rate_review,
+    create_user,
+    list_users,
+    rate_review,
 )
 from auth_ui import require_login
 
@@ -22,8 +25,8 @@ TARGETS = {
     "context_recall": 0.75,
 }
 
-tab_overview, tab_review, tab_eval, tab_security = st.tabs(
-    ["📊 Overview", "📝 Review Queue", "🧪 Evaluation (RAGAS)", "🔒 Security Log"]
+tab_overview, tab_review, tab_eval, tab_security, tab_users = st.tabs(
+     ["📊 Overview", "📝 Review Queue", "🧪 Evaluation (RAGAS)", "🔒 Security Log", "👥 Users"]
 )
 
 # ---------------- Overview ----------------
@@ -104,7 +107,7 @@ with tab_eval:
                         "Status": "✅" if isinstance(val, (int, float)) and val >= target else "❌",
                     }
                 )
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
             # Human vs automated comparison
             try:
@@ -150,6 +153,31 @@ with tab_security:
             chosen = st.selectbox("Event type", types)
             if chosen != "All":
                 df = df[df["event_type"] == chosen]
-            st.dataframe(df, use_container_width=True, hide_index=True)
+            st.dataframe(df, width="stretch", hide_index=True)
     except Exception as exc:
         st.error(f"Could not load security log: {exc}")
+
+        # ---------------- Users ----------------
+with tab_users:
+    st.subheader("Add a user to your tenant")
+    with st.form("create_user_form", clear_on_submit=True):
+        new_email = st.text_input("Email")
+        new_password = st.text_input("Password (min 8 characters)", type="password")
+        new_role = st.selectbox("Role", ["member", "admin"])
+        create = st.form_submit_button("Create user", type="primary")
+    if create:
+        if not new_email.strip() or len(new_password) < 8:
+            st.error("Enter an email and a password of at least 8 characters.")
+        else:
+            try:
+                u = create_user(new_email, new_password, new_role)
+                st.success(f"Created {u['email']} ({u['role']}).")
+            except Exception as exc:
+                st.error(f"Could not create user: {exc}")
+
+    st.subheader("Users in this tenant")
+    try:
+        st.dataframe(pd.DataFrame(list_users())[["email", "role", "id"]],
+                     width="stretch", hide_index=True)
+    except Exception as exc:
+        st.error(f"Could not load users: {exc}")
