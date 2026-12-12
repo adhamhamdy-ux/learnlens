@@ -36,3 +36,13 @@ def test_owner_can_delete(client, tokens, monkeypatch):
         assert db.query(Document).filter(Document.id == doc).first() is None
     finally:
         db.close()
+
+def test_review_queue_is_per_user(client, tokens):
+    from app.db.models import Review
+    from app.db.session import SessionLocal
+    db = SessionLocal()
+    db.add(Review(tenant_id="demo-tenant-a", user_id="demo-member-a",
+                  query="member secret question", answer="a"))
+    db.commit(); db.close()
+    r = client.get("/admin/reviews", headers=auth(tokens["admin_a"]))
+    assert all(x["query"] != "member secret question" for x in r.json())        

@@ -123,3 +123,6 @@ def create_user(email: str, password: str, role: str = "member") -> dict:
 
 def delete_document(doc_id: str) -> dict:
     return _request("DELETE", f"/documents/{doc_id}", timeout=60).json()
+
+def chat_history() -> list:
+    return _request("GET", "/chat/history").json()

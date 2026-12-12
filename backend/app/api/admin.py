@@ -90,7 +90,7 @@ def list_reviews(
     admin: AuthUser = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Review).filter(Review.tenant_id == admin.tenant_id)
+    q = db.query(Review).filter(Review.tenant_id == admin.tenant_id,Review.user_id == admin.id)
     if unrated_only:
         q = q.filter(Review.rating.is_(None))
     return q.order_by(Review.created_at.desc()).limit(min(limit, 200)).all()
@@ -105,7 +105,7 @@ def rate_review(
 ):
     review = (
         db.query(Review)
-        .filter(Review.id == review_id, Review.tenant_id == admin.tenant_id)
+        .filter(Review.id == review_id, Review.tenant_id == admin.tenant_id,Review.user_id == admin.id)
         .first()
     )
     if not review:

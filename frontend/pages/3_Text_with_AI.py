@@ -20,7 +20,10 @@ if st.sidebar.button("Clear chat"):
     st.session_state["chat_history"] = []
 
 if "chat_history" not in st.session_state:
-    st.session_state["chat_history"] = []
+    try:
+        st.session_state["chat_history"] = chat_history()
+    except Exception:
+        st.session_state["chat_history"] = []
 
 for msg in st.session_state["chat_history"]:
     with st.chat_message(msg["role"]):

@@ -1,7 +1,11 @@
 import streamlit as st
 
 from api_client import login
+_USER_STATE_KEYS = ("chat_history", "active_quiz", "quiz_result", "confirm_delete")
 
+def _clear_user_state():
+    for k in _USER_STATE_KEYS:
+        st.session_state.pop(k, None)
 
 def require_login(admin_only: bool = False) -> str:
     """Show the login form until signed in. Returns the user's tenant_id.
@@ -15,6 +19,7 @@ def require_login(admin_only: bool = False) -> str:
         if submitted:
             try:
                 data = login(email, password)
+                _clear_user_state() 
                 st.session_state["token"] = data["access_token"]
                 st.session_state["user"] = data["user"]
                 st.rerun()
@@ -26,7 +31,8 @@ def require_login(admin_only: bool = False) -> str:
     with st.sidebar:
         st.caption(f"**{user['email']}**  \nTenant: `{user['tenant_id']}` · Role: `{user['role']}`")
         if st.button("Sign out"):
-            for k in ("token", "user", "chat_history", "active_quiz", "quiz_result"):
+            _clear_user_state()
+            for k in ("token", "user"):
                 st.session_state.pop(k, None)
             st.rerun()
 
@@ -34,3 +40,4 @@ def require_login(admin_only: bool = False) -> str:
         st.error("This page requires the admin role.")
         st.stop()
     return user["tenant_id"]
+
