@@ -42,7 +42,8 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
-      - ./tests:/app/tests        #
+      - ./tests:/app/tests 
+      - ./eval:/app/eval       #
       - ./storage:/app/storage
       - hf_cache:/root/.cache/huggingface
     depends_on:

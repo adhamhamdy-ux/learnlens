@@ -1,0 +1,482 @@
+[
+  {
+    "id": "GQA-01",
+    "language_mode": "EN -> EN",
+    "question": "What is the definition of reasoning in Artificial Intelligence?",
+    "ground_truth": "Reasoning is the mental process of deriving logical conclusions and making predictions from available knowledge, facts, and beliefs—a general process of thinking rationally to infer valid conclusions from existing data.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 4
+  },
+  {
+    "id": "GQA-02",
+    "language_mode": "EN -> EN",
+    "question": "List the six categories of reasoning in Artificial Intelligence.",
+    "ground_truth": "The six categories of reasoning in AI are: (1) Deductive reasoning, (2) Inductive reasoning, (3) Abductive reasoning, (4) Common Sense reasoning, (5) Monotonic reasoning, and (6) Non-monotonic reasoning.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 5
+  },
+  {
+    "id": "GQA-03",
+    "language_mode": "EN -> EN",
+    "question": "How does deductive reasoning differ from inductive reasoning in terms of direction and certainty?",
+    "ground_truth": "Deductive reasoning moves from general premises to a specific conclusion and guarantees truth (valid reasoning) when the premises are true. Inductive reasoning moves from specific observations to a general conclusion via generalization, aiming for probability rather than guaranteeing truth.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 23
+  },
+  {
+    "id": "GQA-04",
+    "language_mode": "EN -> EN",
+    "question": "What is abductive reasoning and how does it relate to deductive reasoning?",
+    "ground_truth": "Abductive reasoning starts with single or multiple observations and seeks the most likely explanation or conclusion. It extends deductive reasoning, where a true conclusion (observation) implies the premise may be true (e.g., wet ground implies it may have rained).",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 10
+  },
+  {
+    "id": "GQA-05",
+    "language_mode": "EN -> EN",
+    "question": "What defines monotonic reasoning and what is a classic example of it?",
+    "ground_truth": "In monotonic reasoning, once a conclusion is reached, it remains unchanged even if new information is added to the knowledge base; adding knowledge never invalidates prior conclusions. Theorem proving (or the fact that Earth revolves around the Sun) is a classic example.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 13
+  },
+  {
+    "id": "GQA-06",
+    "language_mode": "EN -> EN",
+    "question": "What is non-monotonic reasoning and how does the penguin example illustrate it?",
+    "ground_truth": "Non-monotonic reasoning allows previously derived conclusions to be invalidated when new information is added to the knowledge base. For example, from 'Birds can fly' and 'Pitty is a bird,' we conclude Pitty can fly; adding 'Pitty is a penguin' and 'Penguins cannot fly' invalidates that conclusion.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 16
+  },
+  {
+    "id": "GQA-07",
+    "language_mode": "EN -> EN",
+    "question": "What makes a deductive argument 'sound' versus merely 'valid'?",
+    "ground_truth": "A valid deductive argument has a logical structure where the conclusion must be true if the premises are true. A sound argument is a valid deductive argument that also has all true premises.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 20
+  },
+  {
+    "id": "GQA-08",
+    "language_mode": "EN -> EN",
+    "question": "What is a proposition in propositional logic?",
+    "ground_truth": "A proposition is a declarative sentence that can be either true or false (for example, 'The sky is blue' or 'Two is less than three'), represented in propositional logic by a propositional variable.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 6
+  },
+  {
+    "id": "GQA-09",
+    "language_mode": "EN -> EN",
+    "question": "What is the relative precedence of logical connectives from highest to lowest in propositional logic, and how do they associate?",
+    "ground_truth": "From highest to lowest precedence, the connectives are: ¬ (negation), ∧ (conjunction), ∨ (disjunction), → (implication), and ↔ (biconditional). ∧ and ∨ are left-associative, whereas → and ↔ are right-associative.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 19
+  },
+  {
+    "id": "GQA-10",
+    "language_mode": "EN -> EN",
+    "question": "Under what truth assignments is the implication F1 → F2 true?",
+    "ground_truth": "The implication F1 → F2 is true whenever F1 is false or F2 is true (it is only false when F1 is true and F2 is false).",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 28
+  },
+  {
+    "id": "GQA-11",
+    "language_mode": "EN -> EN",
+    "question": "Evaluate the truth value of F : ¬(P ∨ Q) → (¬P ∧ ¬Q) under the interpretation I : {P ↦ false, Q ↦ true}.",
+    "ground_truth": "Under I, P ∨ Q is true, so ¬(P ∨ Q) is false. Since the antecedent of the implication is false, F evaluates to true under I.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 34
+  },
+  {
+    "id": "GQA-12",
+    "language_mode": "EN -> EN",
+    "question": "What is the difference between syntactic entailment (⊢) and semantic entailment (⊨)?",
+    "ground_truth": "Syntactic entailment (⊢) deals with provability—meaning a formula can be derived from premises using formal inference rules of a logical system. Semantic entailment (⊨) deals with truth across models—meaning every interpretation/model that makes the premises true also makes the conclusion true.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 38
+  },
+  {
+    "id": "GQA-13",
+    "language_mode": "EN -> EN",
+    "question": "What is the difference between a satisfiable formula and a valid formula in propositional logic?",
+    "ground_truth": "A formula F is satisfiable if there exists at least one interpretation I such that I ⊨ F. A formula F is valid if I ⊨ F holds for all possible interpretations I.",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 20
+  },
+  {
+    "id": "GQA-14",
+    "language_mode": "EN -> EN",
+    "question": "How can an algorithm A that checks satisfiability be used to test whether a formula F is valid?",
+    "ground_truth": "A formula F is valid if and only if its negation ¬F is unsatisfiable. Therefore, we pass ¬F to satisfiability algorithm A: if A reports ¬F is unsatisfiable, F is valid; if A finds a satisfying model for ¬F, F is not valid.",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 21
+  },
+  {
+    "id": "GQA-15",
+    "language_mode": "EN -> EN",
+    "question": "What is the Disjunctive Normal Form (DNF) derived from the truth table for P ↔ (Q ↔ R)?",
+    "ground_truth": "The DNF is (¬P ∧ ¬Q ∧ R) ∨ (¬P ∧ Q ∧ ¬R) ∨ (P ∧ ¬Q ∧ ¬R) ∨ (P ∧ Q ∧ R), representing the four truth-table rows where P ↔ (Q ↔ R) evaluates to 1.",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 55
+  },
+  {
+    "id": "GQA-16",
+    "language_mode": "EN -> EN",
+    "question": "Why is converting an arbitrary propositional formula to DNF computationally expensive?",
+    "ground_truth": "Conversion to DNF using a truth table takes exponential time in the number of variables, and even when applying the distributive law algebraically, the resulting formula size can grow exponentially (e.g., (P1 ∨ P2) ∧ (P3 ∨ P4) ∧ ...).",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 56
+  },
+  {
+    "id": "GQA-17",
+    "language_mode": "EN -> EN",
+    "question": "What are the three main machine learning paradigms based on feedback type?",
+    "ground_truth": "The three main learning paradigms are: (1) Supervised Learning (agent learns a mapping function from labeled input-output pairs), (2) Unsupervised Learning (agent discovers patterns in input data without explicit feedback/labels), and (3) Reinforcement Learning (agent learns via rewards and punishments).",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 7
+  },
+  {
+    "id": "GQA-18",
+    "language_mode": "EN -> EN",
+    "question": "What is the Mean Squared Error (MSE) formula and what value was computed for the initial sales linear model y_i = 0.9x + 0.8?",
+    "ground_truth": "MSE is defined as (1/n) Σ_{i=1}^n (y_i - y)^2. For the initial sales model y_i = 0.9x + 0.8 across 5 weeks, the sum of squared errors is 6.83, giving MSE = 6.83 / 5 = 1.37.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 37
+  },
+  {
+    "id": "GQA-19",
+    "language_mode": "EN -> EN",
+    "question": "How does gradient descent update the intercept θ0 and slope θ1 in simple linear regression?",
+    "ground_truth": "Gradient descent iteratively updates parameters opposite to the gradient of the MSE cost function: θ0 := θ0 - α (1/n) Σ (y_hat_i - y_i) and θ1 := θ1 - α (1/n) Σ ((y_hat_i - y_i) * x_i), where α is the learning rate.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 43
+  },
+  {
+    "id": "GQA-20",
+    "language_mode": "EN -> EN",
+    "question": "Why is Logistic Regression classified as a classification algorithm despite its name?",
+    "ground_truth": "Although it uses predictive modeling similar to regression, Logistic Regression fits an S-shaped sigmoid function outputting probabilities between 0 and 1 and applies a threshold to assign discrete categorical class labels (e.g., 0 or 1).",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 57
+  },
+  {
+    "id": "GQA-21",
+    "language_mode": "EN -> EN",
+    "question": "What is the key difference between Ridge Regression and Lasso Regression penalties?",
+    "ground_truth": "Ridge Regression (L2 regularization) adds a penalty proportional to the square of the coefficient magnitudes, shrinking weights toward zero without eliminating features. Lasso Regression (L1 regularization) uses the absolute values of weights, allowing slopes to shrink all the way to 0 for feature selection.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 68
+  },
+  {
+    "id": "GQA-22",
+    "language_mode": "EN -> EN",
+    "question": "How does Bayesian Linear Regression differ from standard point-estimate linear regression?",
+    "ground_truth": "Bayesian Linear Regression formulates linear regression using probability distributions rather than single point estimates: the response y is drawn from a probability distribution, and the goal is to compute the posterior probability distribution over the model parameters.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 72
+  },
+  {
+    "id": "GQA-23",
+    "language_mode": "EN -> EN",
+    "question": "What core simplifying assumption does the Naïve Bayes classifier make, and why is it useful?",
+    "ground_truth": "Naïve Bayes assumes class-conditional independence—that all attributes are conditionally independent of one another given the class label. This dramatically reduces computational complexity because only per-attribute class distributions need to be counted.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 8
+  },
+  {
+    "id": "GQA-24",
+    "language_mode": "EN -> EN",
+    "question": "In the 'buys_computer' dataset (14 tuples: 9 yes, 5 no), what is the classification result for X = (age <= 30, income = medium, student = yes, credit_rating = fair)?",
+    "ground_truth": "P(X | yes)P(yes) = (2/9 × 4/9 × 6/9 × 6/9) × (9/14) = 0.044 × 0.643 = 0.028, while P(X | no)P(no) = (3/5 × 2/5 × 1/5 × 2/5) × (5/14) = 0.019 × 0.357 = 0.007. Since 0.028 > 0.007, X is classified as buys_computer = 'yes'.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 11
+  },
+  {
+    "id": "GQA-25",
+    "language_mode": "EN -> EN",
+    "question": "How does Laplacian correction (Laplace estimator) solve the zero-probability problem in Naïve Bayes?",
+    "ground_truth": "When a training attribute value has zero occurrences for a class, multiplying by zero makes the entire posterior probability zero. Laplacian correction adds 1 (or a small positive count) to each attribute-value count so every conditional probability remains non-zero.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 12
+  },
+  {
+    "id": "GQA-26",
+    "language_mode": "EN -> EN",
+    "question": "What are the two main components of a Bayesian Belief Network?",
+    "ground_truth": "A Bayesian Belief Network consists of two main components: (1) a Directed Acyclic Graph (DAG) where nodes represent random variables and directed links represent causal/conditional dependencies, and (2) a Conditional Probability Table (CPT) for each node.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 14
+  },
+  {
+    "id": "GQA-27",
+    "language_mode": "EN -> EN",
+    "question": "How are Bayesian Networks trained when the network structure is known but some variables are hidden?",
+    "ground_truth": "When the network structure is known and some variables are hidden (unobservable), the network parameters are trained using gradient descent (greedy hill-climbing) optimization, analogous to neural network training.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 16
+  },
+  {
+    "id": "GQA-28",
+    "language_mode": "EN -> EN",
+    "question": "In the PlayTennis Naïve Bayes example (first 12 examples), what is the predicted class for example 13 (Outlook=Overcast, Temperature=Hot, Humidity=Normal, Wind=Weak)?",
+    "ground_truth": "P(Yes)P(Overcast|Yes)P(Hot|Yes)P(Normal|Yes)P(Weak|Yes) = (8/12)(3/8)(2/8)(6/8)(6/8) = 0.0351, whereas P(No)P(Overcast|No)... = (4/12)(0/4)(2/4)(1/4)(2/4) = 0. Thus, PlayTennis is classified as 'Yes'.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 22
+  },
+  {
+    "id": "GQA-29",
+    "language_mode": "EN -> EN",
+    "question": "How many terms are required to build a basic Bayes model according to the ML MCQ set?",
+    "ground_truth": "Three terms are required to build a Bayes model: one conditional probability and two unconditional (marginal/prior) probabilities.",
+    "source_doc": "This set of ML Multiple Choice.pdf",
+    "source_page": 1
+  },
+  {
+    "id": "GQA-30",
+    "language_mode": "EN -> EN",
+    "question": "Why cannot Mean Squared Error (MSE) be used to evaluate a Logistic Regression classifier, and what happens when fitting a degree-4 polynomial to linear data?",
+    "ground_truth": "MSE cannot evaluate Logistic Regression because Logistic Regression is a classification algorithm producing categorical outputs rather than continuous real-valued targets. Furthermore, fitting a degree-4 polynomial in linear regression creates a high risk of overfitting the training data.",
+    "source_doc": "This set of ML Multiple Choice.pdf",
+    "source_page": 13
+  },
+  {
+    "id": "GQA-31",
+    "language_mode": "EN -> AR (Cross-Lang)",
+    "question": "What is Common Sense Reasoning in AI and how does it operate?",
+    "ground_truth": "الاستدلال بالحس السليم (Common Sense Reasoning) هو شكل غير رسمي من الاستدلال يُكتسب من خلال التجارب اليومية، ويحاكي قدرة الإنسان على وضع افتراضات حول الأحداث المعتادة اعتماداً على التقدير الجيد والقواعد الاستدلالية (Heuristic rules) بدلاً من المنطق الدقيق.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 12
+  },
+  {
+    "id": "GQA-32",
+    "language_mode": "EN -> AR (Cross-Lang)",
+    "question": "Define a 'literal' in propositional logic and state whether ¬¬P is considered a literal.",
+    "ground_truth": "الحرفي (Literal) في المنطق القضوي هو متغير قضوي (مثل P) أو نفيه المباشر (مثل ¬P). وبناءً على ذلك، فإن ¬¬P ليست حرفياً لأنها تحتوي على نفي مزدوج وليست متغيراً مفرداً أو نفياً واحداً.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 14
+  },
+  {
+    "id": "GQA-33",
+    "language_mode": "EN -> AR (Cross-Lang)",
+    "question": "What is Negation Normal Form (NNF) in propositional logic?",
+    "ground_truth": "صيغة النفي الطبيعية (NNF) هي قيد تركيبي على الصيغ المنطقية بحيث يظهر رمز النفي (¬) أمام المتغيرات القضوية فقط (أي على الحرفيات فقط)، وتُستبعد روابط الاستلزام والتكافؤ لصالح العطف (∧) والفصل (∨).",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 41
+  },
+  {
+    "id": "GQA-34",
+    "language_mode": "EN -> AR (Cross-Lang)",
+    "question": "What is Support Vector Regression (SVR) and what is its primary objective?",
+    "ground_truth": "انحدار المتجهات الداعمة (SVR) هو خوارزمية تعلم خاضع للإشراف للتنبؤ بالقيم المستمرة، ويهدف إلى إيجاد مستوى فائق (Hyperplane) بأقصى هامش بحيث تقع أكبر نسبة ممكنة من نقاط البيانات داخل حدود الهامش المحيطة بخط التوفيق الأفضل.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 61
+  },
+  {
+    "id": "GQA-35",
+    "language_mode": "EN -> AR (Cross-Lang)",
+    "question": "Why is Naïve Bayes effective for text classification despite violations of conditional independence?",
+    "ground_truth": "يُعد مصنف بايز الساذج فعالاً جداً في تصنيف النصوص (مثل تصفية الرسائل المزعجة وتصنيف الأخبار) لأنه لا يحتاج إلى حساب القيم الاحتمالية الفعلية بدقة، بل يكفي تحديد الفئة التي تعطي أكبر قيمة احتمالية نسبية، كما حقق دقة بلغت 89% في تجارب تصنيف مجموعات الأخبار.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 24
+  },
+  {
+    "id": "GQA-36",
+    "language_mode": "EN -> AR (Cross-Lang)",
+    "question": "What is an Influence Diagram in the context of Bayesian Networks?",
+    "ground_truth": "مخطط التأثير (Influence Diagram) هو الشكل المعمم للشبكة البايزية الذي يمثل ويحل مسائل اتخاذ القرار في ظل المعرفة غير المؤكدة.",
+    "source_doc": "This set of ML Multiple Choice.pdf",
+    "source_page": 5
+  },
+  {
+    "id": "GQA-37",
+    "language_mode": "AR -> AR",
+    "question": "ما المقصود بالاستدلال الاستنباطي (Deductive Reasoning) مع ذكر مثال من المحاضرة؟",
+    "ground_truth": "الاستدلال الاستنباطي هو استنتاج معلومات جديدة من معلومات معروفة ومرتبطة منطقياً، وهو استدلال صحيح يضمن صدق النتيجة إذا صدقت المقدمات. مثال: المقدمة الأولى: كل البشر يأكلون الخضروات؛ المقدمة الثانية: سوريش إنسان؛ النتيجة: سوريش يأكل الخضروات.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 7
+  },
+  {
+    "id": "GQA-38",
+    "language_mode": "AR -> AR",
+    "question": "ما هو الاستدلال الاستقرائي (Inductive Reasoning) وكيف يتم تقييم الحجج الاستقرائية؟",
+    "ground_truth": "الاستدلال الاستقرائي هو الوصول إلى تعميم أو استنتاج عام انطلاقاً من مجموعة محدودة من الحقائق والمشاهدات الخاصة. وتُقيَّم الحجج الاستقرائية من حيث القوة والضعف (Strong vs. Weak) بناءً على درجة الاحتمال التي توفرها المقدمات لدعم النتيجة دون ضمان يقيني لصدقها.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 21
+  },
+  {
+    "id": "GQA-39",
+    "language_mode": "AR -> AR",
+    "question": "ما هو الاستدلال الافتراضي (Default Reasoning) ولماذا يُصنَّف ضمن الاستدلال غير الرتيب؟",
+    "ground_truth": "الاستدلال الافتراضي هو شكل من أشكال الاستدلال غير الرتيب تُستنتج فيه نتائج معقولة بناءً على قواعد عامة قد ترد عليها استثناءات؛ ويُعد غير رتيب لأن إضافة معلومات أو مقدمات جديدة قد تُبطل الاستنتاجات السابقة.",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 17
+  },
+  {
+    "id": "GQA-40",
+    "language_mode": "AR -> AR",
+    "question": "اذكر أربعة مجالات في علوم الحاسب يؤثر فيها المنطق تأثيراً جوهرياً.",
+    "ground_truth": "يؤثر المنطق في علوم الحاسب في: (1) المنطق القضوي كأساس لتصميم الحواسيب والدوائر الرقمية، (2) لغات الاستعلام في قواعد البيانات، (3) لغات البرمجة المنطقية مثل Prolog، و(4) التحقق من صحة التصميم والبرمجيات والذكاء الاصطناعي.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 11
+  },
+  {
+    "id": "GQA-41",
+    "language_mode": "AR -> AR",
+    "question": "ما هو تعريف التفسير (Interpretation) في المنطق القضوي؟",
+    "ground_truth": "التفسير I هو دالة تُسند قيمة صدق (صحيح True/1 أو خطأ False/0) إلى كل متغير قضوي، مثل I : {P = 1, Q = 0}، وبناءً عليه تُحدد قيمة صدق الصيغ المركبة باستخدام جداول الصدق أو التعريف الاستقرائي.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 24
+  },
+  {
+    "id": "GQA-42",
+    "language_mode": "AR -> AR",
+    "question": "متى تكون صيغة التكافؤ المنطقي F1 ↔ F2 صحيحة؟",
+    "ground_truth": "تكون صيغة التكافؤ F1 ↔ F2 صحيحة فقط عندما تتطابق قيمتا الصدق للطرفين؛ أي عندما يكون كل من F1 و F2 صحيحين معاً أو خاطئين معاً.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 29
+  },
+  {
+    "id": "GQA-43",
+    "language_mode": "AR -> AR",
+    "question": "اشرح التعريف الاستقرائي لدلالات العطف (∧) والفصل (∨) في المنطق القضوي.",
+    "ground_truth": "وفق التعريف الاستقرائي للدلالات: يتحقق I ⊨ F1 ∧ F2 إذا وفقط إذا كان I ⊨ F1 و I ⊨ F2 معاً، بينما يتحقق I ⊨ F1 ∨ F2 إذا وفقط إذا كان I ⊨ F1 أو I ⊨ F2 (أو كلاهما).",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 15
+  },
+  {
+    "id": "GQA-44",
+    "language_mode": "AR -> AR",
+    "question": "في مثال ترتيب جلوس الضيوف (العمة والأخت والأب) على ثلاثة كراسٍ، ما هي القيود الثلاثة المفروضة؟",
+    "ground_truth": "القيود الثلاثة هي: (1) العمة لا تريد الجلوس بجانب الأب، (2) العمة لا تريد الجلوس في الكرسي الأيسر (الكرسي 1)، و(3) الأخت لا تريد الجلوس على يمين الأب.",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 8
+  },
+  {
+    "id": "GQA-45",
+    "language_mode": "AR -> AR",
+    "question": "ما المقصود بالصيغة الطبيعية (Normal Form) في المنطق القضوي؟",
+    "ground_truth": "الصيغة الطبيعية هي قيد تركيبي (Syntactic restriction) يُفرض على بنية الصيغ المنطقية، بحيث توجد لكل صيغة منطقية صيغة مكافئة لها منطقياً مكتوبة بهذه الصيغة الطبيعية.",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 39
+  },
+  {
+    "id": "GQA-46",
+    "language_mode": "AR -> AR",
+    "question": "ما هي الخطوات المتبعة في التعلم الخاضع للإشراف (Supervised Learning)؟",
+    "ground_truth": "تشمل الخطوات: تحديد نوع بيانات التدريب، جمع البيانات الموسومة (Labelled data)، تقسيم البيانات إلى مجموعات تدريب واختبار وتحقق، تحديد خصائص الإدخال (Features)، اختيار الخوارزمية المناسبة، تدريب النموذج، ثم تقييم دقته.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 11
+  },
+  {
+    "id": "GQA-47",
+    "language_mode": "AR -> AR",
+    "question": "ما الفرق بين المتغير التابع (Dependent Variable) والمتغير المستقل (Independent Variable) في تحليل الانحدار؟",
+    "ground_truth": "المتغير التابع (الهدف) هو العامل الرئيسي الذي نرغب في التنبؤ به أو فهمه، بينما المتغيرات المستقلة (المتنبئات) هي العوامل التي تؤثر في المتغير التابع وتُستخدم للتنبؤ بقيمته.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 20
+  },
+  {
+    "id": "GQA-48",
+    "language_mode": "AR -> AR",
+    "question": "ما هي أنواع الانحدار اللوجستي (Logistic Regression) الثلاثة حسب الفئات؟",
+    "ground_truth": "ينقسم الانحدار اللوجستي إلى ثلاثة أنواع: (1) ثنائي (Binomial) بوجود قيمتين فقط للمتغير التابع مثل 0 أو 1، (2) متعدد الحدود (Multinomial) بوجود ثلاث فئات غير مرتبة أو أكثر، و(3) ترتيبي (Ordinal) بوجود ثلاث فئات مرتبة أو أكثر.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 58
+  },
+  {
+    "id": "GQA-49",
+    "language_mode": "AR -> AR",
+    "question": "كيف تساعد خوارزمية الغابة العشوائية (Random Forest) في منع فرط التخصيص (Overfitting)؟",
+    "ground_truth": "تجمع خوارزمية الغابة العشوائية عدة أشجار قرار وتُنشئ مجموعات فرعية عشوائية من بيانات التدريب لكل شجرة ثم تدمج تنبؤاتها، مما يقلل التباين ويمنع فرط التخصيص (Overfitting).",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 65
+  },
+  {
+    "id": "GQA-50",
+    "language_mode": "AR -> AR",
+    "question": "ما هو التعلم المعزز (Reinforcement Learning) وما التشبيه المستخدم لشرحه في المحاضرة؟",
+    "ground_truth": "التعلم المعزز هو فرع من تعلم الآلة يتيح للوكيل البرمجي تحديد السلوك الأمثل تلقائياً داخل بيئة محددة لتعظيم المكافأة التراكمية، وشُبِّه في المحاضرة بتدريب الكلب باستخدام المكافآت والعقوبات على الاستجابة للإشارات.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 79
+  },
+  {
+    "id": "GQA-51",
+    "language_mode": "AR -> AR",
+    "question": "اكتب الصيغة الرياضية لنظرية بايز وعرّف كلاً من الاحتمال البعدي والاحتمال القبلي.",
+    "ground_truth": "تنص نظرية بايز على أن P(H|X) = P(X|H)P(H) / P(X)؛ حيث P(H|X) هو الاحتمال البعدي (Posteriori) لفرضية H بمعلومية البيانات X، وP(H) هو الاحتمال القبلي (Prior) للفرضية قبل ملاحظة البيانات.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 6
+  },
+  {
+    "id": "GQA-52",
+    "language_mode": "AR -> AR",
+    "question": "ما هي أبرز مزايا وعيوب مصنف بايز الساذج (Naïve Bayesian Classifier)؟",
+    "ground_truth": "من مزاياه سهولة التنفيذ وتحقيق نتائج جيدة في معظم الحالات؛ أما عيبه الرئيسي فهو افتراض الاستقلال الشرطي بين الخصائص مما قد يؤدي إلى فقدان الدقة عند وجود ارتباطات حقيقية بين المتغيرات (مثل العمر والتاريخ العائلي في البيانات الطبية).",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 13
+  },
+  {
+    "id": "GQA-53",
+    "language_mode": "AR -> AR",
+    "question": "ما هو جدول الاحتمالات الشرطية (CPT) في الشبكة البايزية؟",
+    "ground_truth": "جدول الاحتمالات الشرطية (CPT) يوضح التوزيع الاحتمالي الشرطي لكل متغير في الشبكة البايزية بناءً على جميع التركيبات الممكنة لقيم العقد الأبوية (Parents) المؤثرة فيه.",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 15
+  },
+  {
+    "id": "GQA-54",
+    "language_mode": "AR -> AR",
+    "question": "لماذا يُسمى الرسم البياني للشبكة البايزية بـ DAG؟",
+    "ground_truth": "يُسمى الرسم البياني للشبكة البايزية بـ DAG (Directed Acyclic Graph) لأنه رسم بياني موجه لا يحتوي على أي حلقات مغلقة (Cycles).",
+    "source_doc": "This set of ML Multiple Choice.pdf",
+    "source_page": 6
+  },
+  {
+    "id": "GQA-55",
+    "language_mode": "AR -> EN (Cross-Lang)",
+    "question": "ما هي الفكرة الأساسية لكل من الاستدلال الاستنباطي والاستقرائي والاستبعادي في الجدول الملخص للمحاضرة؟",
+    "ground_truth": "In the summary table: Deductive reasoning moves from General → Specific (e.g., all humans are mortal + Socrates is human → Socrates is mortal); Inductive reasoning moves from Specific observations → Generalization (several white swans → maybe all swans are white); Abductive reasoning moves from Observation → Possible explanation (wet ground → maybe it rained).",
+    "source_doc": "AR-Lecture-0-Reasoning-in AI-v2.pdf",
+    "source_page": 25
+  },
+  {
+    "id": "GQA-56",
+    "language_mode": "AR -> EN (Cross-Lang)",
+    "question": "لماذا تُعد اللغات الطبيعية غامضة مقارنة بالمنطق الرمزي؟ اذكر مثالاً من المحاضرة.",
+    "ground_truth": "Natural languages are ambiguous because sentences can have multiple interpretations; for example, 'I only borrowed your car' can mean 'borrowed and did not use/steal' or 'borrowed your car and nothing else,' and 'Eric does not believe that Mary can pass any test' can refer to some test or all tests.",
+    "source_doc": "AR-Lecture-1-Prop-Logic.pdf",
+    "source_page": 10
+  },
+  {
+    "id": "GQA-57",
+    "language_mode": "AR -> EN (Cross-Lang)",
+    "question": "هل الصيغة F : (P ∨ Q) → (P ∧ Q) صالحة (Valid) أم قابلة للإرضاء (Satisfiable) فقط؟",
+    "ground_truth": "The formula F : (P ∨ Q) → (P ∧ Q) is satisfiable (e.g., when P = true and Q = true), but it is NOT valid because when P = true and Q = false, the antecedent (P ∨ Q) is true while the consequent (P ∧ Q) is false.",
+    "source_doc": "AR-Lecture-2-Prop-Logic-Normal-Forms.pdf",
+    "source_page": 32
+  },
+  {
+    "id": "GQA-58",
+    "language_mode": "AR -> EN (Cross-Lang)",
+    "question": "ما هي معادلة الانحدار متعدد الحدود (Polynomial Regression) وكيف تُشتق من الانحدار الخطي؟",
+    "ground_truth": "Polynomial regression transforms the linear regression equation Y = b0 + b1*x into a polynomial curve Y = b0 + b1*x + b2*x^2 + b3*x^3 + ... + bn*x^n to model non-linear relationships between x and y using linear parameter estimation.",
+    "source_doc": "ML-T2-Intr-Learning-Regression-Analysis_Ya.pdf",
+    "source_page": 70
+  },
+  {
+    "id": "GQA-59",
+    "language_mode": "AR -> EN (Cross-Lang)",
+    "question": "كيف يعمل مصنف بايز الساذج (NBC) أثناء مرحلتي التدريب والتصنيف؟",
+    "ground_truth": "During training, NBC estimates the prior probability P(v_j) for each class value v_j and the conditional probability P(a_i | v_j) for each attribute value given the class. During classification, it assigns a new instance to the class maximizing P(v_j) * Π_i P(a_i | v_j).",
+    "source_doc": "ML-T3-Naive-Bayes-Classification_Ya.pdf",
+    "source_page": 20
+  },
+  {
+    "id": "GQA-60",
+    "language_mode": "AR -> EN (Cross-Lang)",
+    "question": "ما هي مزايا وقيود طريقة المعادلة الطبيعية (Normal Equation) لحساب معاملات الانحدار الخطي؟",
+    "ground_truth": "The Normal Equation computes linear regression coefficients analytically without needing to choose a learning rate or run iterations, but it becomes computationally slow when the number of features is very large.",
+    "source_doc": "This set of ML Multiple Choice.pdf",
+    "source_page": 14
+  }
+]

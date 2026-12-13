@@ -23,3 +23,6 @@ storage/faiss_index/*
 .vscode/
 .idea/
 .DS_Store
+
+eval/corpus/*.pdf
+eval/results/*
