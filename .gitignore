@@ -26,3 +26,9 @@ storage/faiss_index/*
 
 eval/corpus/*.pdf
 eval/results/*
+
+
+# backup
+hf_cache.tar.gz
+learnlens_backup.sql
+qdrant_data.tar.gz
